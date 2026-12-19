@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoleak"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Dataset integrity and data leakage auditing for geospatial machine learning"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -25,6 +25,7 @@ dev = ["pytest>=8"]
 reuse = ["opencv-python-headless>=4.11"]
 
 [project.scripts]
+geoleak-gui = "geoleak.gui:main"
 geoleak = "geoleak.cli:main"
 
 [tool.setuptools.packages.find]

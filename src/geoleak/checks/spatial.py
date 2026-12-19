@@ -1,17 +1,15 @@
 import math
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass, replace
-from functools import partial
 from pathlib import Path
 
 import numpy as np
 from pyproj import CRS, Transformer
 from pyproj.exceptions import ProjError
-from shapely import get_coordinates
+from shapely import get_coordinates, transform
 from shapely.errors import ShapelyError
 from shapely.geometry import box
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import transform
 from shapely.strtree import STRtree
 
 from geoleak.models import Dataset, Finding
@@ -66,10 +64,13 @@ def projection_function(source: CRS, target: CRS):
         always_xy=True,
     )
 
-    return partial(
-        transformer.transform,
-        errcheck=True,
-    )
+    def project(coords: np.ndarray) -> np.ndarray:
+        x, y = transformer.transform(
+            coords[:, 0], coords[:, 1], errcheck=True
+        )
+        return np.column_stack((x, y))
+
+    return project
 
 
 def local_utm(
@@ -80,7 +81,7 @@ def local_utm(
     project = projection_function(source, WGS84)
 
     geographic = [
-        transform(project, geometry)
+        transform(geometry, project)
         for geometry in footprints
     ]
 
@@ -251,7 +252,7 @@ def prepare_spatial(
             result = (
                 geometry
                 if project is None
-                else transform(project, geometry)
+                else transform(geometry, project)
             )
 
             if not valid_footprint(result):

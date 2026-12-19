@@ -1,7 +1,38 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-19
 
-- Initialize Python package structure.
-- Add command-line entry point.
-- Configure initial automated tests.
+Initial public release.
+
+### Added
+
+- CSV and GeoJSON dataset metadata support.
+- Image integrity and metadata validation.
+- SHA-256 exact duplicate detection.
+- Orientation-aware perceptual image hashing.
+- Geographic footprint overlap and spatial proximity analysis.
+- Deterministic spatially blocked split suggestions.
+- Offline HTML and JSON audit reports.
+- Command-line and desktop interfaces.
+- Optional pairwise image reuse verification.
+- Synthetic dataset generation.
+- Reproducible SpaceNet 7 validation example.
+- Automated tests and cross-platform CI workflow.
+
+### Validation
+
+- 129 automated tests passed on the development laptop.
+- Synthetic dataset and SpaceNet 7 split validation completed.
+- Source image hashes and metadata remained unchanged.
+- A controlled 1,000-image test detected all 1,935 expected
+  cross-split proximity pairs.
+
+### Known limitations
+
+- Perceptual similarity and spatial proximity are potential
+  risk indicators, not proven leakage.
+- Suggested splits do not guarantee leakage-free evaluation.
+- Geographic analysis depends on valid supplied footprints
+  and an appropriate coordinate reference system.
+- Partial image reuse verification operates on individual pairs.
+- Large-image downsampling results are exploratory.

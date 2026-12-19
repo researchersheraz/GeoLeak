@@ -26,3 +26,5 @@ Thumbs.db
 *.pt
 *.pth
 *.ckpt
+/.venv-release/
+*.whl

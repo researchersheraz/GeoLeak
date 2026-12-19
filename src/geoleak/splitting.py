@@ -29,6 +29,8 @@ class SplitResult:
     block_size_m: float
     group_count: int
     findings: tuple[Finding, ...]
+    seed: int = 42
+    proximity_m: float | None = 100.0
 
 
 class DisjointSet:
@@ -310,4 +312,6 @@ def generate_spatial_splits(
         block_size_m=block_size_m,
         group_count=len(groups),
         findings=tuple(findings),
+        seed=seed,
+        proximity_m=proximity_m,
     )

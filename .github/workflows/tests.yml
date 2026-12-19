@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python 3.12 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps --wheel-dir dist
+
+      - name: Install wheel and test dependencies
+        run: >-
+          python -c "from pathlib import Path; import subprocess, sys;
+          wheel = next(Path('dist').glob('*.whl')).resolve();
+          subprocess.run([sys.executable, '-m', 'pip', 'install',
+          'geoleak[dev,reuse] @ ' + wheel.as_uri()], check=True)"
+
+      - name: Verify dependencies
+        run: python -m pip check
+
+      - name: Run tests
+        run: python -m pytest -o addopts="" -q
+
+      - name: Check command-line entry points
+        run: |
+          geoleak --version
+          python -m geoleak.reuse --help

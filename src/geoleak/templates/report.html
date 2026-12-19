@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoLeak | Dataset Audit</title>
+
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172b36;
+    --muted: #64748b;
+    --line: #dce4e9;
+    --surface: #fff;
+    --accent: #087f70;
+    --train: #2563eb;
+    --val: #d97706;
+    --test: #059669;
+    --unknown: #94a3b8;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: #f3f6f8;
+    color: var(--ink);
+    font: 14px/1.6 system-ui, sans-serif;
+}
+
+header {
+    background: #143b43;
+    color: white;
+    padding: 24px;
+}
+
+header .inner, main {
+    max-width: 1240px;
+    margin: auto;
+}
+
+.brand {
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -.6px;
+}
+
+header p { color: #bcd6d8; margin: 2px 0 12px; }
+nav { display: flex; gap: 20px; flex-wrap: wrap; }
+nav a { color: white; text-decoration: none; }
+
+main { padding: 24px 20px 46px; }
+
+h1 { margin: 0; font-size: 25px; }
+h2 { margin: 0 0 14px; font-size: 19px; }
+p { margin: 8px 0; }
+
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.metric, section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.metric { padding: 17px; }
+
+.metric strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 30px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.metric.alert strong { color: #b45309; }
+
+section { padding: 20px; margin: 16px 0; }
+section[id] { scroll-margin-top: 20px; }
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.layout section { margin: 0; }
+
+.note {
+    background: #edf6f5;
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin: 16px 0;
+}
+
+.coverage-row { margin-bottom: 15px; }
+
+.coverage-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+progress {
+    display: block;
+    width: 100%;
+    height: 9px;
+    border: 0;
+    border-radius: 20px;
+    background: #e5edf0;
+    overflow: hidden;
+}
+
+progress::-webkit-progress-bar { background: #e5edf0; }
+progress::-webkit-progress-value { background: var(--accent); }
+progress::-moz-progress-bar { background: var(--accent); }
+
+.splitbar {
+    display: flex;
+    height: 18px;
+    background: #e5edf0;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 8px 0 16px;
+}
+
+.splitbar span { display: block; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+}
+
+th, td {
+    text-align: left;
+    padding: 9px 7px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+th { color: var(--muted); font-weight: 650; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+.swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+}
+
+input, select, button {
+    font: inherit;
+    color: var(--ink);
+    border: 1px solid #cbd5df;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: white;
+}
+
+button { cursor: pointer; }
+button:hover { background: #edf6f5; }
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+}
+
+select { max-width: 100%; }
+
+#map-focus {
+    flex: 1;
+    min-width: 120px;
+    width: 260px;
+}
+
+.map-frame {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f8fafb;
+    overflow: hidden;
+}
+
+#footprint-map {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+
+#footprint-map:active { cursor: grabbing; }
+
+#footprint-map .selected {
+    stroke: #172b36;
+    stroke-width: 3;
+    stroke-dasharray: 6 3;
+}
+
+.badge {
+    display: inline-block;
+    border-radius: 5px;
+    padding: 3px 8px;
+    margin: 0 5px 4px 0;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.confirmed { background: #e3edf9; color: #17447e; }
+.potential { background: #fff0ce; color: #85530b; }
+.issue { background: #fde5e5; color: #a32929; }
+.skipped, .review { background: #e8ebef; color: #435364; }
+.cross { background: #fce7d3; color: #9a3412; }
+
+details.finding {
+    border-top: 1px solid var(--line);
+    padding: 13px 0;
+}
+
+summary {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.finding-body {
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+}
+
+.finding-body table { max-width: 760px; }
+.finding-body td:first-child { color: var(--muted); }
+
+.technical { margin-top: 14px; }
+
+pre {
+    background: #f2f5f7;
+    padding: 12px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+footer { padding-top: 16px; color: var(--muted); }
+
+@media (max-width: 760px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .layout { grid-template-columns: 1fr; }
+    main { padding: 16px 12px; }
+    section { padding: 15px; }
+}
+
+@media print {
+    body { background: white; }
+    .controls, nav { display: none; }
+    section, .metric { break-inside: avoid; }
+}
+</style>
+</head>
+
+<body>
+
+{% set actions = {
+    "exact_duplicate":
+        "Keep matching files in the same split. Review redundant samples.",
+    "near_duplicate":
+        "Inspect the image pair before deciding whether to group it.",
+    "footprint_overlap":
+        "Keep overlapping areas together when evaluating geographic generalization.",
+    "spatial_proximity":
+        "Review spatial dependence and consider a larger separation buffer.",
+    "missing_file":
+        "Restore the image or correct its metadata path.",
+    "unreadable_image":
+        "Replace the damaged image or investigate the decoding error.",
+    "empty_file":
+        "Restore the missing image content.",
+    "missing_metadata":
+        "Supply metadata for the unmatched image.",
+    "missing_footprint":
+        "Provide the geographic footprint and coordinate reference system.",
+    "missing_split":
+        "Assign a valid split after reviewing the sample.",
+    "format_mismatch":
+        "Verify the file format and extension.",
+    "image_not_checked":
+        "Review decoding limits before evaluating this image.",
+    "perceptual_hash_skipped":
+        "Review the image format, bands or texture limitations.",
+    "spatial_check_skipped":
+        "Supply usable footprints and an appropriate CRS.",
+    "spatial_projection_failed":
+        "Check coordinates and projection settings.",
+    "spatial_pair_failed":
+        "Inspect the affected geometries."
+} %}
+
+{% set colors = {
+    "train": "#2563eb",
+    "val": "#d97706",
+    "test": "#059669"
+} %}
+
+{% set coverage = report.coverage %}
+{% set pairs = report.summary.cross_split_pairs %}
+{% set total = coverage.samples %}
+{% set shown = report.findings[:500] %}
+
+<header>
+    <div class="inner">
+        <div class="brand">GeoLeak</div>
+        <p>Geospatial dataset integrity audit</p>
+        <nav aria-label="Report sections">
+            <a href="#coverage">Coverage</a>
+            <a href="#geography">Geography</a>
+            <a href="#summary">Summary</a>
+            <a href="#findings">Findings</a>
+            <a href="audit.json">JSON report</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+<h1>Dataset audit results</h1>
+<p class="muted">
+    {{ report.dataset.image_directory }}
+    {% if report.dataset.metadata %}
+        &middot; {{ report.dataset.metadata }}
+    {% endif %}
+</p>
+
+<div class="cards">
+    <div class="metric">
+        Dataset samples
+        <strong>{{ total }}</strong>
+    </div>
+
+    <div class="metric">
+        Readable image paths
+        <strong>{{ coverage.readable_paths }}</strong>
+    </div>
+
+    <div class="metric {% if pairs.get('exact_duplicate', 0) %}alert{% endif %}">
+        Cross-split exact pairs
+        <strong>{{ pairs.get("exact_duplicate", 0) }}</strong>
+    </div>
+
+    <div class="metric {% if pairs.get('footprint_overlap', 0) %}alert{% endif %}">
+        Cross-split overlap pairs
+        <strong>{{ pairs.get("footprint_overlap", 0) }}</strong>
+    </div>
+</div>
+
+<div class="note">
+    <strong>Interpretation</strong>
+    <p>
+        Matching file fingerprints and overlapping supplied footprints
+        are different forms of evidence. Perceptual similarity and
+        geographic proximity indicate potential risks, not confirmed
+        data leakage.
+    </p>
+    A report without flagged pairs does not establish that a dataset
+    is leakage-free. Review audit coverage and any skipped checks.
+</div>
+
+<section id="coverage">
+<h2>Audit coverage</h2>
+
+{% for label, count, denominator in [
+    ("Readable image paths",
+        coverage.readable_paths, coverage.image_paths),
+    ("File hashes",
+        coverage.hashed_paths, coverage.image_paths),
+    ("Perceptual hashes",
+        coverage.perceptual_hashed_groups,
+        coverage.distinct_content_groups),
+    ("Supplied footprints",
+        coverage.supplied_footprints, total),
+    ("Projected footprints",
+        coverage.projected_footprints, total)
+] %}
+<div class="coverage-row">
+    <div class="coverage-label">
+        <span>{{ label }}</span>
+        <strong>{{ count }} / {{ denominator }}</strong>
+    </div>
+    <progress
+        aria-label="{{ label }}"
+        value="{{ count }}"
+        max="{{ denominator or 1 }}">
+    </progress>
+</div>
+{% endfor %}
+
+<p class="muted">
+    Perceptual hash coverage is measured over distinct file-content
+    groups. Other denominators are image paths or samples, as indicated.
+    A zero denominator means that coverage is unavailable.
+</p>
+</section>
+
+<div class="layout">
+
+<section>
+<h2>Dataset splits</h2>
+
+{% if total %}
+<div class="splitbar" aria-label="Dataset split distribution">
+    {% for split, count in report.split_counts.items() %}
+    <span
+        title="{{ split }}: {{ count }}"
+        style="background:{{ colors.get(split, '#94a3b8') }};
+               width:{{ 100 * count / total }}%">
+    </span>
+    {% endfor %}
+
+    {% if report.unknown_split_count %}
+    <span
+        title="Unknown: {{ report.unknown_split_count }}"
+        style="background:#94a3b8;
+               width:{{ 100 * report.unknown_split_count / total }}%">
+    </span>
+    {% endif %}
+</div>
+{% endif %}
+
+<table>
+<thead>
+<tr>
+    <th>Split</th>
+    <th class="number">Samples</th>
+    <th class="number">Share</th>
+</tr>
+</thead>
+<tbody>
+{% for split, count in report.split_counts.items() %}
+<tr>
+    <td>
+        <span class="swatch"
+            style="background:{{ colors.get(split, '#94a3b8') }}">
+        </span>
+        {{ split }}
+    </td>
+    <td class="number">{{ count }}</td>
+    <td class="number">
+        {{ "%.1f"|format(100 * count / total if total else 0) }}%
+    </td>
+</tr>
+{% endfor %}
+<tr>
+    <td><span class="swatch" style="background:#94a3b8"></span>Unknown</td>
+    <td class="number">{{ report.unknown_split_count }}</td>
+    <td class="number">
+        {{ "%.1f"|format(
+            100 * report.unknown_split_count / total if total else 0
+        ) }}%
+    </td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>Audit settings</h2>
+<table>
+<tr>
+    <td>Input CRS</td>
+    <td>{{ report.dataset.input_crs or "Not supplied" }}</td>
+</tr>
+<tr>
+    <td>Metric CRS</td>
+    <td>{{ report.dataset.metric_crs or "Unavailable" }}</td>
+</tr>
+<tr>
+    <td>Hamming threshold</td>
+    <td>{{ report.settings.max_hamming_distance }}</td>
+</tr>
+<tr>
+    <td>Proximity</td>
+    <td>
+    {% if report.settings.proximity_m is not none %}
+        {{ report.settings.proximity_m }} m
+    {% else %}
+        Disabled
+    {% endif %}
+    </td>
+</tr>
+<tr>
+    <td>Distinct content groups</td>
+    <td>{{ coverage.distinct_content_groups }}</td>
+</tr>
+<tr>
+    <td>Finding records</td>
+    <td>{{ report.summary.finding_count }}</td>
+</tr>
+</table>
+</section>
+
+</div>
+
+<section id="geography">
+<h2>Geographic footprint preview</h2>
+
+{% if preview %}
+
+<div class="legend">
+    <span><span class="swatch" style="background:#2563eb"></span>Train</span>
+    <span><span class="swatch" style="background:#d97706"></span>Validation</span>
+    <span><span class="swatch" style="background:#059669"></span>Test</span>
+    <span><span class="swatch" style="background:#64748b"></span>Other or unknown</span>
+</div>
+
+<div class="controls">
+    <label for="map-focus">Focus on sample</label>
+    <select id="map-focus">
+        <option value="">All footprints</option>
+        {% for item in preview %}
+        <option value="{{ loop.index0 }}">
+            {{ item.sample_id }} ({{ item.split }})
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="button" id="zoom-in">Zoom +</button>
+    <button type="button" id="zoom-out">Zoom -</button>
+    <button type="button" id="reset-map">Reset</button>
+</div>
+
+<div class="map-frame">
+<svg id="footprint-map"
+     viewBox="0 0 800 400"
+     role="img"
+     aria-label="Projected dataset footprints">
+    {% for item in preview %}
+    <path data-footprint="{{ loop.index0 }}"
+          d="{{ item.path }}"
+          fill="{{ item.color }}"
+          fill-opacity="0.26"
+          stroke="{{ item.color }}"
+          stroke-width="1.2"
+          vector-effect="non-scaling-stroke"
+          fill-rule="evenodd">
+        <title>{{ item.sample_id }} - {{ item.split }}</title>
+    </path>
+    {% endfor %}
+</svg>
+</div>
+
+<p id="map-status" class="muted" aria-live="polite">
+    Select a sample to inspect its footprint. Drag the view to pan.
+</p>
+
+<p class="muted">
+    Showing {{ preview|length }} of {{ coverage.projected_footprints }}
+    projected footprints. This is a planar overview, not a basemap.
+    Outline thickness is for visibility and is not to scale.
+</p>
+
+{% else %}
+<p class="muted">
+    No projected footprints available. Review geographic metadata,
+    coordinate reference systems and skipped checks.
+</p>
+{% endif %}
+</section>
+
+<section id="summary">
+<h2>Finding summary</h2>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+    <th>Finding</th>
+    <th class="number">Records</th>
+    <th class="number">Cross-split pairs</th>
+    <th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+{% for code, count in report.summary.finding_counts.items() %}
+<tr>
+    <td>{{ code.replace("_", " ").capitalize() }}</td>
+    <td class="number">{{ count }}</td>
+    <td class="number">{{ pairs.get(code, 0) }}</td>
+    <td>{{ actions.get(code, "Review the detailed finding.") }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No findings recorded.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<p class="muted">
+    Different methods may flag the same sample pair.
+    Do not sum method-specific counts to estimate unique leakage events.
+</p>
+</section>
+
+<section id="findings">
+<h2>Detailed findings</h2>
+
+<p class="muted">
+    {{ report.summary.finding_count }} records in the complete
+    <a href="audit.json">JSON report</a>.
+</p>
+
+{% if shown %}
+<div class="controls">
+    <input id="finding-search" type="search"
+           aria-label="Search findings"
+           placeholder="Search sample ID, file or finding">
+
+    <select id="finding-type" aria-label="Finding type">
+        <option value="">All finding types</option>
+        {% for code in report.summary.finding_counts %}
+        <option value="{{ code }}">
+            {{ code.replace("_", " ").capitalize() }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>
+        <input id="cross-only" type="checkbox">
+        Cross-split only
+    </label>
+
+    <button type="button" id="clear-filters">Clear</button>
+</div>
+
+<p id="finding-count" class="muted" aria-live="polite">
+    Showing {{ shown|length }} records.
+</p>
+{% endif %}
+
+{% for item in shown %}
+{% set info = item.details %}
+
+<details class="finding"
+         data-code="{{ item.code }}"
+         data-cross="{{ info.get('cross_split_pair_count', 0) }}">
+
+<summary>
+    <span class="badge {{ item.classification }}">
+        {{ item.classification_label }}
+    </span>
+
+    {% if info.get("cross_split_pair_count", 0) %}
+    <span class="badge cross">Cross-split</span>
+    {% endif %}
+
+    {{ item.message }}
+</summary>
+
+<div class="finding-body">
+
+<p>
+    <strong>Samples:</strong>
+    {{ item.sample_ids|join(", ") or "Dataset-level finding" }}
+</p>
+
+{% if info.get("image_path") %}
+<p><strong>Image:</strong> {{ info.image_path }}</p>
+{% endif %}
+
+{% for key in ["image_paths", "image_paths_a", "image_paths_b"] %}
+{% if info.get(key) %}
+<p>
+    <strong>{{ key.replace("_", " ").capitalize() }}:</strong>
+    {{ info[key]|join(", ") }}
+</p>
+{% endif %}
+{% endfor %}
+
+<table>
+{% for key, label, unit in [
+    ("pair_count", "Sample pairs", ""),
+    ("cross_split_pair_count", "Cross-split pairs", ""),
+    ("intersection_area_m2", "Intersection area", "m2"),
+    ("iou", "Footprint IoU", ""),
+    ("overlap_coefficient", "Overlap coefficient", ""),
+    ("distance_m", "Footprint distance", "m"),
+    ("threshold_m", "Proximity threshold", "m"),
+    ("hamming_distance", "Hamming distance", "bits"),
+    ("max_distance", "Hamming threshold", "bits"),
+    ("row", "Metadata row", "")
+] %}
+{% if key in info and info[key] is not none %}
+<tr>
+    <td>{{ label }}</td>
+    <td>{{ info[key]|round(4) }} {{ unit }}</td>
+</tr>
+{% endif %}
+{% endfor %}
+</table>
+
+<p>
+    <strong>Recommended action:</strong>
+    {{ actions.get(item.code, "Review the evidence before modifying the dataset.") }}
+</p>
+
+<details class="technical">
+    <summary>Technical details (JSON)</summary>
+    <pre>{{ info|tojson(indent=2) }}</pre>
+</details>
+
+</div>
+</details>
+
+{% else %}
+<p>No findings recorded.</p>
+{% endfor %}
+
+{% if report.findings|length > 500 %}
+<p class="muted">
+    The HTML report displays only the first 500 findings.
+    Filters apply to these records. Refer to audit.json for all findings.
+</p>
+{% endif %}
+</section>
+
+<footer>
+    GeoLeak {{ report.geoleak_version }}
+    &middot; Report schema {{ report.schema_version }}
+</footer>
+
+</main>
+
+<script type="text/javascript">
+(function () {
+    "use strict";
+
+    const search = document.getElementById("finding-search");
+
+    if (search) {
+        const type = document.getElementById("finding-type");
+        const cross = document.getElementById("cross-only");
+        const count = document.getElementById("finding-count");
+        const findings = Array.from(
+            document.querySelectorAll("details.finding")
+        );
+
+        const entries = findings.map(function (item) {
+            return {
+                element: item,
+                text: item.textContent.toLowerCase(),
+                code: item.dataset.code,
+                cross: Number(item.dataset.cross) > 0
+            };
+        });
+
+        function filterFindings() {
+            const query = search.value.trim().toLowerCase();
+            let visible = 0;
+
+            entries.forEach(function (entry) {
+                const matches =
+                    (!query || entry.text.includes(query)) &&
+                    (!type.value || entry.code === type.value) &&
+                    (!cross.checked || entry.cross);
+
+                entry.element.hidden = !matches;
+
+                if (matches) {
+                    visible += 1;
+                }
+            });
+
+            count.textContent =
+                "Showing " + visible + " of " +
+                entries.length + " displayed records.";
+        }
+
+        search.addEventListener("input", filterFindings);
+        type.addEventListener("change", filterFindings);
+        cross.addEventListener("change", filterFindings);
+
+        document.getElementById("clear-filters")
+            .addEventListener("click", function () {
+                search.value = "";
+                type.value = "";
+                cross.checked = false;
+                filterFindings();
+            });
+    }
+
+    const map = document.getElementById("footprint-map");
+
+    if (!map) {
+        return;
+    }
+
+    const focus = document.getElementById("map-focus");
+    const status = document.getElementById("map-status");
+
+    const footprints = Array.from(
+        map.querySelectorAll("path[data-footprint]")
+    );
+
+    const original = [0, 0, 800, 400];
+    let box = original.slice();
+    let drag = null;
+
+    function setBox(next) {
+        box = next;
+        map.setAttribute("viewBox", box.join(" "));
+    }
+
+    function resetMap() {
+        focus.value = "";
+
+        footprints.forEach(function (path) {
+            path.classList.remove("selected");
+        });
+
+        setBox(original.slice());
+
+        status.textContent =
+            "Select a sample to inspect its footprint.";
+    }
+
+    function zoom(factor) {
+        const width = Math.min(
+            3200,
+            Math.max(0.00001, box[2] * factor)
+        );
+
+        const height = width / 2;
+
+        setBox([
+            box[0] + (box[2] - width) / 2,
+            box[1] + (box[3] - height) / 2,
+            width,
+            height
+        ]);
+    }
+
+    focus.addEventListener("change", function () {
+        footprints.forEach(function (path) {
+            path.classList.remove("selected");
+        });
+
+        if (focus.value === "") {
+            resetMap();
+            return;
+        }
+
+        const path = footprints[Number(focus.value)];
+        const bounds = path.getBBox();
+
+        const width = Math.max(
+            bounds.width * 1.6,
+            bounds.height * 3.2,
+            0.00002
+        );
+
+        const height = width / 2;
+        const cx = bounds.x + bounds.width / 2;
+        const cy = bounds.y + bounds.height / 2;
+
+        path.classList.add("selected");
+
+        setBox([
+            cx - width / 2,
+            cy - height / 2,
+            width,
+            height
+        ]);
+
+        status.textContent =
+            "Focused on " +
+            focus.options[focus.selectedIndex].textContent.trim();
+    });
+
+    document.getElementById("zoom-in")
+        .addEventListener("click", function () {
+            zoom(0.5);
+        });
+
+    document.getElementById("zoom-out")
+        .addEventListener("click", function () {
+            zoom(2);
+        });
+
+    document.getElementById("reset-map")
+        .addEventListener("click", resetMap);
+
+    map.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0) {
+            return;
+        }
+
+        drag = {
+            x: event.clientX,
+            y: event.clientY,
+            box: box.slice()
+        };
+
+        map.setPointerCapture(event.pointerId);
+    });
+
+    map.addEventListener("pointermove", function (event) {
+        if (!drag) {
+            return;
+        }
+
+        const rect = map.getBoundingClientRect();
+
+        const scale = Math.max(
+            drag.box[2] / rect.width,
+            drag.box[3] / rect.height
+        );
+
+        setBox([
+            drag.box[0] - (event.clientX - drag.x) * scale,
+            drag.box[1] - (event.clientY - drag.y) * scale,
+            drag.box[2],
+            drag.box[3]
+        ]);
+    });
+
+    function stopDrag() {
+        drag = null;
+    }
+
+    map.addEventListener("pointerup", stopDrag);
+    map.addEventListener("pointercancel", stopDrag);
+    map.addEventListener("lostpointercapture", stopDrag);
+
+}());
+</script>
+
+</body>
+</html>

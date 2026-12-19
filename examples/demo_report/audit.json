@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.0",
+  "geoleak_version": "0.1.0",
+  "report_type": "dataset_audit",
+  "dataset": {
+    "image_directory": "images",
+    "metadata": "metadata.csv",
+    "input_crs": "EPSG:32652",
+    "metric_crs": "EPSG:32652"
+  },
+  "settings": {
+    "max_hamming_distance": 4,
+    "proximity_m": 100.0
+  },
+  "coverage": {
+    "samples": 11,
+    "image_paths": 11,
+    "readable_paths": 9,
+    "hashed_paths": 9,
+    "distinct_content_groups": 8,
+    "perceptual_hashed_groups": 8,
+    "supplied_footprints": 10,
+    "projected_footprints": 8
+  },
+  "split_counts": {
+    "test": 4,
+    "train": 3,
+    "val": 3
+  },
+  "unknown_split_count": 1,
+  "summary": {
+    "finding_count": 14,
+    "finding_counts": {
+      "exact_duplicate": 1,
+      "footprint_overlap": 6,
+      "missing_file": 1,
+      "missing_metadata": 1,
+      "near_duplicate": 1,
+      "spatial_proximity": 3,
+      "unreadable_image": 1
+    },
+    "cross_split_pairs": {
+      "exact_duplicate": 1,
+      "footprint_overlap": 5,
+      "near_duplicate": 2,
+      "spatial_proximity": 3
+    }
+  },
+  "findings": [
+    {
+      "code": "missing_metadata",
+      "message": "Image has no corresponding metadata record",
+      "sample_ids": [
+        "unlisted:unlisted.png"
+      ],
+      "classification": "review",
+      "classification_label": "Review required",
+      "details": {
+        "image_path": "unlisted.png"
+      }
+    },
+    {
+      "code": "unreadable_image",
+      "message": "Image could not be decoded: cannot identify image file '[image directory]\\\\corrupt.png'",
+      "sample_ids": [
+        "009"
+      ],
+      "classification": "issue",
+      "classification_label": "Unreadable image",
+      "details": {
+        "image_path": "corrupt.png"
+      }
+    },
+    {
+      "code": "missing_file",
+      "message": "Referenced image file does not exist",
+      "sample_ids": [
+        "010"
+      ],
+      "classification": "issue",
+      "classification_label": "Missing file",
+      "details": {
+        "image_path": "missing.png"
+      }
+    },
+    {
+      "code": "exact_duplicate",
+      "message": "2 samples share an identical SHA-256 file fingerprint across dataset splits",
+      "sample_ids": [
+        "001",
+        "002"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Matching file fingerprints",
+      "details": {
+        "method": "sha256",
+        "sha256": "91986d48dca6b1eef1fd47da4d39d7b711c2ca05f104dd6bb42c3c32c253f12a",
+        "image_paths": [
+          "tile_a.png",
+          "tile_copy.png"
+        ],
+        "unique_path_count": 2,
+        "sample_count": 2,
+        "split_counts": {
+          "test": 1,
+          "train": 1
+        },
+        "unknown_split_count": 0,
+        "pair_count": 1,
+        "within_split_pair_count": 0,
+        "cross_split_pair_count": 1,
+        "unknown_split_pair_count": 0,
+        "cross_split": true
+      }
+    },
+    {
+      "code": "near_duplicate",
+      "message": "Potential near duplicate: perceptual fingerprints differ by 0 bits across dataset splits",
+      "sample_ids": [
+        "001",
+        "002",
+        "003"
+      ],
+      "classification": "potential",
+      "classification_label": "Potential near duplicate",
+      "details": {
+        "method": "phash_dct64_d4",
+        "evidence": "potential",
+        "sha256_a": "09d88c5fc7ad8712d00fa6d3b73d8aa72efa77e9bfceb297477db598d294e8d7",
+        "sha256_b": "91986d48dca6b1eef1fd47da4d39d7b711c2ca05f104dd6bb42c3c32c253f12a",
+        "sample_ids_a": [
+          "003"
+        ],
+        "sample_ids_b": [
+          "001",
+          "002"
+        ],
+        "image_paths_a": [
+          "tile_reencoded.png"
+        ],
+        "image_paths_b": [
+          "tile_a.png",
+          "tile_copy.png"
+        ],
+        "hamming_distance": 0,
+        "max_distance": 4,
+        "pair_count": 2,
+        "within_split_pair_count": 0,
+        "cross_split_pair_count": 2,
+        "unknown_split_pair_count": 0,
+        "cross_split": true
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "001",
+        "002"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_a.png",
+          "tile_copy.png"
+        ],
+        "splits": [
+          "train",
+          "test"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 10000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 1.0,
+        "overlap_coefficient": 1.0,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "001",
+        "003"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_a.png",
+          "tile_reencoded.png"
+        ],
+        "splits": [
+          "train",
+          "val"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 10000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 1.0,
+        "overlap_coefficient": 1.0,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "001",
+        "004"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_a.png",
+          "overlap.png"
+        ],
+        "splits": [
+          "train",
+          "test"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 5000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 0.3333333333333333,
+        "overlap_coefficient": 0.5,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "002",
+        "003"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_copy.png",
+          "tile_reencoded.png"
+        ],
+        "splits": [
+          "test",
+          "val"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 10000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 1.0,
+        "overlap_coefficient": 1.0,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "002",
+        "004"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_copy.png",
+          "overlap.png"
+        ],
+        "splits": [
+          "test",
+          "test"
+        ],
+        "split_status": "within_split",
+        "cross_split": false,
+        "pair_count": 1,
+        "cross_split_pair_count": 0,
+        "within_split_pair_count": 1,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 5000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 0.3333333333333333,
+        "overlap_coefficient": 0.5,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "spatial_proximity",
+      "message": "Samples from different splits are geographically close",
+      "sample_ids": [
+        "002",
+        "005"
+      ],
+      "classification": "potential",
+      "classification_label": "Potential spatial dependence",
+      "details": {
+        "image_paths": [
+          "tile_copy.png",
+          "nearby.png"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "potential",
+        "distance_m": 70.0,
+        "threshold_m": 100.0
+      }
+    },
+    {
+      "code": "footprint_overlap",
+      "message": "Supplied geographic footprints overlap",
+      "sample_ids": [
+        "003",
+        "004"
+      ],
+      "classification": "confirmed",
+      "classification_label": "Overlapping supplied footprints",
+      "details": {
+        "image_paths": [
+          "tile_reencoded.png",
+          "overlap.png"
+        ],
+        "splits": [
+          "val",
+          "test"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "confirmed_geometry",
+        "intersection_area_m2": 5000.0,
+        "area_a_m2": 10000.0,
+        "area_b_m2": 10000.0,
+        "iou": 0.3333333333333333,
+        "overlap_coefficient": 0.5,
+        "distance_m": 0.0
+      }
+    },
+    {
+      "code": "spatial_proximity",
+      "message": "Samples from different splits are geographically close",
+      "sample_ids": [
+        "003",
+        "005"
+      ],
+      "classification": "potential",
+      "classification_label": "Potential spatial dependence",
+      "details": {
+        "image_paths": [
+          "tile_reencoded.png",
+          "nearby.png"
+        ],
+        "splits": [
+          "val",
+          "train"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "potential",
+        "distance_m": 70.0,
+        "threshold_m": 100.0
+      }
+    },
+    {
+      "code": "spatial_proximity",
+      "message": "Samples from different splits are geographically close",
+      "sample_ids": [
+        "004",
+        "005"
+      ],
+      "classification": "potential",
+      "classification_label": "Potential spatial dependence",
+      "details": {
+        "image_paths": [
+          "overlap.png",
+          "nearby.png"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "split_status": "cross_split",
+        "cross_split": true,
+        "pair_count": 1,
+        "cross_split_pair_count": 1,
+        "within_split_pair_count": 0,
+        "unknown_split_pair_count": 0,
+        "evidence": "potential",
+        "distance_m": 20.0,
+        "threshold_m": 100.0
+      }
+    }
+  ]
+}

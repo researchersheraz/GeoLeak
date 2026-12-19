@@ -1,36 +1,204 @@
 # GeoLeak
 
-Dataset integrity and data leakage auditing for geospatial
-machine learning.
+GeoLeak is an open-source Python toolkit for auditing geospatial
+machine learning datasets. It detects dataset integrity problems,
+duplicate imagery, overlapping geographic footprints and potential
+spatial dependence between dataset splits.
 
-## Development status
+The toolkit also generates suggested spatially blocked splits and
+non-destructive audit reports.
 
-GeoLeak is under active development. The initial package
-currently provides a command-line interface foundation.
+## Features
 
-## Planned features
+- Image integrity and metadata validation
+- Exact duplicate detection using SHA-256
+- Perceptual image hashing with orientation-aware comparison
+- Geographic footprint overlap analysis
+- Cross-split spatial proximity checks
+- Spatially blocked split generation
+- Interactive, offline HTML reports and structured JSON output
+- Command-line and desktop interfaces
+- Optional pairwise partial image reuse verification
 
-- Dataset integrity checks
-- Exact and near-duplicate detection
-- Geographic footprint overlap detection
-- Cross-split spatial proximity analysis
-- Optional partial image reuse verification
-- Spatially blocked dataset splitting
-- HTML and JSON audit reports
-- Desktop graphical interface
+GeoLeak does not require a GPU, a trained model or an external API.
 
-## Development installation
+## Installation
+
+Python 3.12 or newer is required.
+
+From a local checkout of this repository:
+
+```bash
+python -m pip install .
+```
+
+For development:
 
 ```bash
 python -m pip install -e ".[dev]"
 ```
 
-## Tests
+The optional image reuse verifier requires OpenCV:
+
+```bash
+python -m pip install ".[reuse]"
+```
+
+## Quick start
+
+Generate a small synthetic dataset with deliberately introduced
+integrity problems and cross-split risks:
+
+```bash
+geoleak demo --output data/geoleak_demo
+```
+
+Audit the dataset:
+
+```bash
+geoleak audit --images data/geoleak_demo/images --metadata data/geoleak_demo/metadata.csv --input-crs EPSG:32652 --output results/demo_audit
+```
+
+Open `results/demo_audit/audit.html` in a web browser.
+
+The JSON report contains the complete machine-readable findings.
+
+### Suggest spatially blocked splits
+
+```bash
+geoleak split --images data/geoleak_demo/images --metadata data/geoleak_demo/metadata.csv --input-crs EPSG:32652 --block-size-m 1000 --output results/demo_split
+```
+
+This generates:
+
+- `suggested_splits.csv`
+- `suggested_metadata.csv`
+- `split.json`
+
+The input files are not modified. Re-audit the suggested metadata
+to evaluate the remaining cross-split risks.
+
+### Desktop interface
+
+```bash
+geoleak-gui
+```
+
+Alternatively:
+
+```bash
+python -m geoleak.gui
+```
+
+Select the image directory, metadata and output directory.
+The desktop application uses the same auditing engine as the CLI.
+
+Tkinter is required for the desktop interface. It is not required
+to use the command-line interface.
+
+### Example report
+
+An example generated from the synthetic dataset is available in
+[examples/demo_report](examples/demo_report/).
+
+Download `audit.html` and `audit.json` into the same directory and
+open the HTML file locally.
+
+## Supported datasets
+
+GeoLeak accepts JPEG, PNG and TIFF image directories with optional
+CSV or GeoJSON metadata.
+
+Example CSV:
+
+```csv
+sample_id,image_path,split,minx,miny,maxx,maxy
+001,tile_a.png,train,300000,3900000,300100,3900100
+002,tile_b.png,test,300050,3900000,300150,3900100
+```
+
+CSV coordinates require an explicitly supplied CRS. GeoJSON
+footprints use WGS84 longitude and latitude.
+
+GeoLeak does not automatically infer geographic footprints from
+arbitrary images. A reproducible GeoTIFF metadata preparation
+example is provided for SpaceNet 7.
+
+See [metadata requirements](docs/metadata.md).
+
+## Validation
+
+The initial release was evaluated using a synthetic dataset and
+a subset of SpaceNet 7 containing 42 images from 21 geographic
+areas, observed in June 2018 and June 2019.
+
+| Cross-split finding | Synthetic before | Synthetic after | SpaceNet 7 before | SpaceNet 7 after |
+|---|---:|---:|---:|---:|
+| Exact duplicate pairs | 1 | 0 | 0 | 0 |
+| Potential near-duplicate pairs | 2 | 0 | 9 | 0 |
+| Footprint overlap pairs | 5 | 0 | 21 | 0 |
+| Spatial proximity pairs | 3 | 0 | Not evaluated | Not evaluated |
+
+The SpaceNet 7 experiment uses a deliberately constructed
+temporal split, not the official dataset evaluation split.
+
+All 42 satellite images were retained. Source image hashes and
+original metadata remained unchanged in both experiments.
+
+A separate controlled test involving 1,000 synthetic 64 x 64
+images detected all 1,935 expected proximity pairs in 12.90 seconds
+on the development laptop.
+
+These are controlled validation results, not universal accuracy
+or performance guarantees.
+
+See [validation methodology and reproduction](docs/validation.md).
+
+## Interpretation and limitations
+
+Matching file fingerprints and overlapping supplied footprints
+are different forms of evidence. Perceptual similarity and
+geographic proximity identify potential risks requiring review.
+
+Suggested splits group exact duplicates and overlapping footprints,
+but do not guarantee that every remaining form of data leakage
+has been removed.
+
+GeoLeak should be used alongside knowledge of the dataset,
+acquisition process and intended evaluation task.
+
+See [methodology and limitations](docs/methodology.md).
+
+## Optional image reuse verification
+
+Two square images can be compared using overlap-normalized
+cross-correlation:
+
+```bash
+python -m geoleak.reuse first.png second.png
+```
+
+The default threshold was calibrated on 128 x 128 imagery patches.
+Larger equal-sized square images require explicit `--resize`.
+Scores on resized images are exploratory.
+
+This verifier operates on individual image pairs and is separate
+from the main dataset audit.
+
+## Testing
 
 ```bash
 python -m pytest
 ```
 
+Tests cover input validation, image integrity, hashing, spatial
+analysis, split generation, reporting, GUI task functions and
+the optional image reuse verifier.
+
 ## License
 
-MIT
+See [LICENSE](LICENSE) for the software license.
+
+The SpaceNet dataset is separately licensed by SpaceNet Partners.
+The repository does not redistribute SpaceNet imagery, annotations
+or trained model weights.

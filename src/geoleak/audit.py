@@ -30,6 +30,8 @@ class AuditResult:
     exact: ExactDuplicateResult
     near: NearDuplicateResult
     spatial: SpatialResult
+    max_distance: int = 4
+    proximity_m: float | None = 100.0
 
     @property
     def findings(self) -> tuple[Finding, ...]:
@@ -76,6 +78,8 @@ def audit_dataset(
         exact=exact,
         near=near,
         spatial=spatial,
+        max_distance=max_distance,
+        proximity_m=proximity_m,
     )
 
 
