@@ -1,19 +1,24 @@
 import csv
+import json
 import math
+from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from pyproj import CRS
-from shapely.geometry import box
+from shapely.errors import ShapelyError
+from shapely.geometry import box, shape
+from shapely.geometry.base import BaseGeometry
+from shapely.validation import explain_validity
 
 from geoleak.models import Dataset, Finding, Sample
 
 
-IMAGE_EXTENSIONS = {
-    ".jpg", ".jpeg", ".png", ".tif", ".tiff"
-}
-
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 BOUND_FIELDS = ("minx", "miny", "maxx", "maxy")
 REQUIRED_FIELDS = {"sample_id", "image_path", "split"}
+
+WGS84 = CRS.from_epsg(4326)
 
 
 def discover_images(root: Path) -> list[Path]:
@@ -40,7 +45,9 @@ def relative_image_path(value: str, root: Path) -> Path:
         or PureWindowsPath(value).drive
         or ".." in path.parts
     ):
-        raise ValueError("Image path must be relative to the image directory")
+        raise ValueError(
+            "Image path must be relative to the image directory"
+        )
 
     relative = Path(*path.parts)
 
@@ -48,12 +55,18 @@ def relative_image_path(value: str, root: Path) -> Path:
         raise ValueError("Unsupported image extension")
 
     if not (root / relative).resolve().is_relative_to(root):
-        raise ValueError("Image path points outside the image directory")
+        raise ValueError(
+            "Image path points outside the image directory"
+        )
 
     return relative
 
 
-def parse_bounds(values: list[str], wgs84: bool):
+def parse_bounds(
+    values: list[str],
+    wgs84: bool,
+) -> BaseGeometry | None:
+
     if not any(values):
         return None
 
@@ -62,7 +75,9 @@ def parse_bounds(values: list[str], wgs84: bool):
 
     minx, miny, maxx, maxy = map(float, values)
 
-    if not all(math.isfinite(v) for v in (minx, miny, maxx, maxy)):
+    if not all(
+        math.isfinite(v) for v in (minx, miny, maxx, maxy)
+    ):
         raise ValueError("Bounding box contains non-finite coordinates")
 
     if minx >= maxx or miny >= maxy:
@@ -75,7 +90,207 @@ def parse_bounds(values: list[str], wgs84: bool):
         if not (-90 <= miny < maxy <= 90):
             raise ValueError("Latitude is outside the valid range")
 
+        if maxx - minx > 180:
+            raise ValueError(
+                "Bounding boxes spanning over 180 degrees "
+                "are not supported"
+            )
+
     return box(minx, miny, maxx, maxy)
+
+
+def parse_geometry(value: object) -> BaseGeometry | None:
+    if value is None:
+        return None
+
+    if not isinstance(value, dict):
+        raise ValueError("Geometry must be an object")
+
+    geometry_type = value.get("type")
+    coordinates = value.get("coordinates")
+
+    if geometry_type == "Polygon":
+        polygons = [coordinates]
+
+    elif geometry_type == "MultiPolygon":
+        polygons = coordinates
+
+    else:
+        raise ValueError(
+            "Only Polygon and MultiPolygon footprints are supported"
+        )
+
+    if not isinstance(polygons, list) or not polygons:
+        raise ValueError("Geometry contains no polygons")
+
+    for polygon in polygons:
+        if not isinstance(polygon, list) or not polygon:
+            raise ValueError("Polygon contains no rings")
+
+        for ring in polygon:
+            if not isinstance(ring, list) or len(ring) < 4:
+                raise ValueError(
+                    "Polygon ring requires at least four positions"
+                )
+
+            if ring[0] != ring[-1]:
+                raise ValueError("Polygon ring is not closed")
+
+            for position in ring:
+                if (
+                    not isinstance(position, list)
+                    or len(position) != 2
+                ):
+                    raise ValueError(
+                        "Only two-dimensional coordinates are supported"
+                    )
+
+                if not all(
+                    isinstance(v, (int, float))
+                    and not isinstance(v, bool)
+                    and math.isfinite(v)
+                    for v in position
+                ):
+                    raise ValueError("Invalid coordinate value")
+
+                lon, lat = position
+
+                if not (-180 <= lon <= 180 and -90 <= lat <= 90):
+                    raise ValueError(
+                        "Coordinate is outside the WGS84 range"
+                    )
+
+            if any(
+                abs(a[0] - b[0]) > 180
+                for a, b in zip(ring, ring[1:])
+            ):
+                raise ValueError(
+                    "Unsplit antimeridian-crossing geometry "
+                    "is not supported"
+                )
+
+    geometry = shape(value)
+
+    if geometry.is_empty:
+        raise ValueError("Geometry is empty")
+
+    if not geometry.is_valid:
+        raise ValueError(explain_validity(geometry))
+
+    if geometry.area <= 0:
+        raise ValueError("Geometry has no area")
+
+    return geometry
+
+
+def parse_sample(
+    properties: dict,
+    root: Path,
+    seen_ids: set[str],
+    findings: list[Finding],
+    location: dict,
+) -> Sample | None:
+
+    raw_id = properties.get("sample_id")
+
+    if (
+        not isinstance(raw_id, (str, int))
+        or isinstance(raw_id, bool)
+        or not str(raw_id).strip()
+    ):
+        findings.append(Finding(
+            "missing_sample_id",
+            "Metadata record has no valid sample ID",
+            details=location,
+        ))
+        return None
+
+    sample_id = str(raw_id).strip()
+
+    if sample_id in seen_ids:
+        findings.append(Finding(
+            "duplicate_sample_id",
+            "Sample ID is not unique",
+            (sample_id,),
+            location,
+        ))
+        return None
+
+    try:
+        raw_path = properties.get("image_path")
+
+        if not isinstance(raw_path, str):
+            raise ValueError("Image path must be a string")
+
+        image_path = relative_image_path(raw_path, root)
+
+    except (ValueError, OSError, RuntimeError) as exc:
+        findings.append(Finding(
+            "invalid_image_path",
+            str(exc),
+            (sample_id,),
+            location,
+        ))
+        return None
+
+    raw_split = properties.get("split")
+
+    split = (
+        raw_split.strip().lower()
+        if isinstance(raw_split, str)
+        else None
+    )
+
+    split = split or None
+
+    if split == "validation":
+        split = "val"
+
+    if split is None:
+        findings.append(Finding(
+            "missing_split",
+            "No valid dataset split assigned",
+            (sample_id,),
+            location,
+        ))
+
+    seen_ids.add(sample_id)
+
+    return Sample(
+        sample_id=sample_id,
+        image_path=image_path,
+        split=split,
+    )
+
+
+def attach_footprint(
+    sample: Sample,
+    parser: Callable[[], BaseGeometry | None],
+    findings: list[Finding],
+    location: dict,
+) -> Sample:
+
+    try:
+        footprint = parser()
+
+    except (ValueError, TypeError, OverflowError, ShapelyError) as exc:
+        findings.append(Finding(
+            "invalid_footprint",
+            str(exc),
+            (sample.sample_id,),
+            location,
+        ))
+        return sample
+
+    if footprint is None:
+        findings.append(Finding(
+            "missing_footprint",
+            "Geographic footprint is missing",
+            (sample.sample_id,),
+            location,
+        ))
+
+    return replace(sample, footprint=footprint)
 
 
 def read_csv_metadata(
@@ -88,7 +303,10 @@ def read_csv_metadata(
     findings = []
     seen_ids = set()
 
-    wgs84 = crs is not None and crs.to_epsg() == 4326
+    wgs84 = (
+        crs is not None
+        and crs.equals(WGS84, ignore_axis_order=True)
+    )
 
     with path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f, strict=True)
@@ -107,65 +325,27 @@ def read_csv_metadata(
         bounds_present = set(BOUND_FIELDS).intersection(headers)
 
         if bounds_present and len(bounds_present) != len(BOUND_FIELDS):
-            raise ValueError("CSV requires all four bounding box columns")
+            raise ValueError(
+                "CSV requires all four bounding box columns"
+            )
 
         for row in reader:
-            line = reader.line_num
+            location = {"row": reader.line_num}
 
             if None in row:
                 findings.append(Finding(
-                    code="invalid_metadata_row",
-                    message="Unexpected additional CSV fields",
-                    details={"row": line},
+                    "invalid_metadata_row",
+                    "Unexpected additional CSV fields",
+                    details=location,
                 ))
                 continue
 
-            sample_id = (row.get("sample_id") or "").strip()
+            sample = parse_sample(
+                row, root, seen_ids, findings, location
+            )
 
-            if not sample_id:
-                findings.append(Finding(
-                    code="missing_sample_id",
-                    message="Metadata row has no sample ID",
-                    details={"row": line},
-                ))
+            if sample is None:
                 continue
-
-            if sample_id in seen_ids:
-                findings.append(Finding(
-                    code="duplicate_sample_id",
-                    message="Sample ID is not unique",
-                    sample_ids=(sample_id,),
-                    details={"row": line},
-                ))
-                continue
-
-            try:
-                image_path = relative_image_path(
-                    row.get("image_path") or "",
-                    root,
-                )
-            except (ValueError, OSError, RuntimeError) as exc:
-                findings.append(Finding(
-                    code="invalid_image_path",
-                    message=str(exc),
-                    sample_ids=(sample_id,),
-                    details={"row": line},
-                ))
-                continue
-
-            split = (row.get("split") or "").strip().lower() or None
-
-            if split == "validation":
-                split = "val"
-
-            if split is None:
-                findings.append(Finding(
-                    code="missing_split",
-                    message="No dataset split assigned",
-                    sample_ids=(sample_id,),
-                ))
-
-            footprint = None
 
             if bounds_present:
                 values = [
@@ -173,33 +353,79 @@ def read_csv_metadata(
                     for field in BOUND_FIELDS
                 ]
 
-                try:
-                    footprint = parse_bounds(values, wgs84)
+                sample = attach_footprint(
+                    sample,
+                    lambda: parse_bounds(values, wgs84),
+                    findings,
+                    location,
+                )
 
-                except ValueError as exc:
-                    findings.append(Finding(
-                        code="invalid_footprint",
-                        message=str(exc),
-                        sample_ids=(sample_id,),
-                        details={"row": line},
-                    ))
+            samples.append(sample)
 
-                else:
-                    if footprint is None:
-                        findings.append(Finding(
-                            code="missing_footprint",
-                            message="Geographic footprint is missing",
-                            sample_ids=(sample_id,),
-                        ))
+    return samples, findings
 
-            samples.append(Sample(
-                sample_id=sample_id,
-                image_path=image_path,
-                split=split,
-                footprint=footprint,
+
+def read_geojson_metadata(
+    path: Path,
+    root: Path,
+) -> tuple[list[Sample], list[Finding]]:
+
+    with path.open(encoding="utf-8-sig") as f:
+        document = json.load(f)
+
+    if (
+        not isinstance(document, dict)
+        or document.get("type") != "FeatureCollection"
+        or not isinstance(document.get("features"), list)
+    ):
+        raise ValueError(
+            "GeoJSON metadata must be a FeatureCollection"
+        )
+
+    if "crs" in document:
+        raise ValueError(
+            "Legacy GeoJSON CRS declarations are not supported. "
+            "Use WGS84 coordinates."
+        )
+
+    samples = []
+    findings = []
+    seen_ids = set()
+
+    for index, feature in enumerate(document["features"], start=1):
+        location = {"feature": index}
+
+        if (
+            not isinstance(feature, dict)
+            or feature.get("type") != "Feature"
+            or not isinstance(feature.get("properties"), dict)
+        ):
+            findings.append(Finding(
+                "invalid_metadata_row",
+                "Invalid GeoJSON feature or properties",
+                details=location,
             ))
+            continue
 
-            seen_ids.add(sample_id)
+        sample = parse_sample(
+            feature["properties"],
+            root,
+            seen_ids,
+            findings,
+            location,
+        )
+
+        if sample is None:
+            continue
+
+        sample = attach_footprint(
+            sample,
+            lambda: parse_geometry(feature.get("geometry")),
+            findings,
+            location,
+        )
+
+        samples.append(sample)
 
     return samples, findings
 
@@ -214,7 +440,9 @@ def load_dataset(
     root = Path(images).resolve()
 
     if not root.is_dir():
-        raise NotADirectoryError(f"Image directory not found: {root}")
+        raise NotADirectoryError(
+            f"Image directory not found: {root}"
+        )
 
     discovered = discover_images(root)
     crs = CRS.from_user_input(input_crs) if input_crs else None
@@ -223,29 +451,45 @@ def load_dataset(
         return Dataset(
             image_root=root,
             samples=tuple(
-                Sample(
-                    sample_id=path.as_posix(),
-                    image_path=path,
-                )
+                Sample(path.as_posix(), path)
                 for path in discovered
             ),
             crs=crs,
             findings=(
                 Finding(
-                    code="metadata_not_provided",
-                    message="Dataset loaded without metadata",
+                    "metadata_not_provided",
+                    "Dataset loaded without metadata",
                 ),
             ),
         )
 
     metadata_path = Path(metadata).resolve()
+    extension = metadata_path.suffix.lower()
 
-    if metadata_path.suffix.lower() != ".csv":
-        raise ValueError("Only CSV metadata is supported at this stage")
+    if extension == ".csv":
+        samples, findings = read_csv_metadata(
+            metadata_path, root, crs
+        )
 
-    samples, findings = read_csv_metadata(
-        metadata_path, root, crs
-    )
+    elif extension in {".geojson", ".json"}:
+        if (
+            crs is not None
+            and not crs.equals(WGS84, ignore_axis_order=True)
+        ):
+            raise ValueError(
+                "GeoJSON coordinates must use WGS84"
+            )
+
+        crs = WGS84
+
+        samples, findings = read_geojson_metadata(
+            metadata_path, root
+        )
+
+    else:
+        raise ValueError(
+            "Metadata must be a CSV or GeoJSON file"
+        )
 
     registered = {sample.image_path for sample in samples}
     seen_ids = {sample.sample_id for sample in samples}
@@ -261,24 +505,21 @@ def load_dataset(
 
         seen_ids.add(sample_id)
 
-        samples.append(Sample(
-            sample_id=sample_id,
-            image_path=path,
-        ))
+        samples.append(Sample(sample_id, path))
 
         findings.append(Finding(
-            code="missing_metadata",
-            message="Image has no corresponding metadata record",
-            sample_ids=(sample_id,),
-            details={"image_path": path.as_posix()},
+            "missing_metadata",
+            "Image has no corresponding metadata record",
+            (sample_id,),
+            {"image_path": path.as_posix()},
         ))
 
     if crs is None and any(
         sample.footprint is not None for sample in samples
     ):
         findings.append(Finding(
-            code="missing_crs",
-            message="Footprints are present but no CRS was specified",
+            "missing_crs",
+            "Footprints are present but no CRS was specified",
         ))
 
     return Dataset(
