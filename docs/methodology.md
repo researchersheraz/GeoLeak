@@ -141,3 +141,25 @@ recorded in the audit reports.
 
 These settings do not affect file hashing, geographic
 analysis or JPEG/PNG processing.
+
+## Geographic visualization
+
+Footprints are displayed in the projected coordinate system
+used by the spatial audit. The viewer preserves relative
+geometry and adapts to the available screen dimensions.
+
+For datasets exceeding 400 footprints, deterministic spatial
+sampling preserves geographic extremes and distributes
+preview samples across occupied grid cells.
+
+Small footprints are represented by location markers.
+Numbered groups are based on screen-space proximity and
+do not represent confirmed leakage or measured geographic
+clusters.
+
+Country boundaries are derived from bundled Natural Earth
+1:110m data, projected into the same coordinate system
+as the footprints and embedded in the HTML report.
+
+The basemap provides generalized geographic context only.
+It does not participate in any audit calculation.

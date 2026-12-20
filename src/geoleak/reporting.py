@@ -21,6 +21,9 @@ from shapely.geometry import mapping
 from geoleak import __version__
 
 from geoleak.audit import AuditResult
+from geoleak.basemap import (
+    basemap_preview, preview_transform,
+)
 
 from geoleak.models import Dataset, Finding
 
@@ -401,6 +404,87 @@ def build_audit_report(result: AuditResult) -> dict:
 
 
 
+def _preview_ids(footprints, limit):
+    """Select a bounded, spatially distributed preview."""
+    ids = sorted(footprints)
+
+    if limit <= 0:
+        return []
+
+    if len(ids) <= limit:
+        return ids
+
+    bounds = {key: footprints[key].bounds for key in ids}
+
+    minx = min(b[0] for b in bounds.values())
+    miny = min(b[1] for b in bounds.values())
+    maxx = max(b[2] for b in bounds.values())
+    maxy = max(b[3] for b in bounds.values())
+
+    extremes = (
+        min(ids, key=lambda key: bounds[key][0]),
+        min(ids, key=lambda key: bounds[key][1]),
+        max(ids, key=lambda key: bounds[key][2]),
+        max(ids, key=lambda key: bounds[key][3]),
+    )
+
+    selected = set()
+
+    for key in extremes:
+        if len(selected) == limit:
+            break
+        selected.add(key)
+
+    side = max(1, int(limit ** 0.5))
+    span_x = max(maxx - minx, 1e-9)
+    span_y = max(maxy - miny, 1e-9)
+
+    cells = {}
+
+    for key in ids:
+        if key in selected:
+            continue
+
+        x1, y1, x2, y2 = bounds[key]
+
+        cx = (x1 + x2) / 2
+        cy = (y1 + y2) / 2
+
+        col = min(
+            side - 1,
+            int(side * (cx - minx) / span_x)
+        )
+
+        row = min(
+            side - 1,
+            int(side * (cy - miny) / span_y)
+        )
+
+        cells.setdefault((row, col), []).append(key)
+
+    active = [iter(cells[cell]) for cell in sorted(cells)]
+
+    while active and len(selected) < limit:
+        remaining = []
+
+        for cell in active:
+            key = next(cell, None)
+
+            if key is None:
+                continue
+
+            selected.add(key)
+
+            if len(selected) == limit:
+                break
+
+            remaining.append(cell)
+
+        active = remaining
+
+    return sorted(selected)
+
+
 def footprint_preview(
 
     result: AuditResult,
@@ -413,7 +497,7 @@ def footprint_preview(
 
     footprints = result.spatial.footprints
 
-    ids = sorted(footprints)[:limit]
+    ids = _preview_ids(footprints, limit)
 
 
 
@@ -453,21 +537,7 @@ def footprint_preview(
 
 
 
-    width, height = 800, 400
-
-    margin = 20
-
-
-
-    scale = min(
-
-        (width - 2 * margin) / max(maxx - minx, 1e-9),
-
-        (height - 2 * margin) / max(maxy - miny, 1e-9),
-
-    )
-
-
+    point = preview_transform((minx, miny, maxx, maxy))
 
     colors = {
 
@@ -482,32 +552,12 @@ def footprint_preview(
 
 
     def ring_path(ring):
-
-        points = [
-
-            (
-
-                margin + (x - minx) * scale,
-
-                height - margin - (y - miny) * scale,
-
-            )
-
-            for x, y in ring.coords
-
-        ]
-
-
-
         return "M " + " L ".join(
-
             f"{x:.6f} {y:.6f}"
-
-            for x, y in points
-
+            for x, y in (
+                point(x, y) for x, y in ring.coords
+            )
         ) + " Z"
-
-
 
     preview = []
 
@@ -741,11 +791,13 @@ def write_audit_reports(
 
 
 
+    preview = footprint_preview(result)
     html = template.render(
 
         report=report,
 
-        preview=footprint_preview(result),
+        preview=preview,
+        basemap=basemap_preview(result, preview),
 
     )
 

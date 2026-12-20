@@ -216,13 +216,24 @@ select { max-width: 100%; }
 
 #footprint-map {
     width: 100%;
-    aspect-ratio: 2 / 1;
+    height: clamp(200px, 38vw, 520px);
     display: block;
     cursor: grab;
     touch-action: none;
 }
 
 #footprint-map:active { cursor: grabbing; }
+
+#footprint-map.with-basemap {
+    background: #edf4f8;
+}
+
+#footprint-map .country-label {
+    fill: #52645b;
+    stroke: #f8fafb;
+    paint-order: stroke;
+    font-weight: 500;
+}
 
 #footprint-map .selected {
     stroke: #172b36;
@@ -564,7 +575,7 @@ footer { padding-top: 16px; color: var(--muted); }
     <td>Proximity</td>
     <td>
 
-        100.0 m
+        100 m
 
     </td>
 </tr>
@@ -591,6 +602,7 @@ footer { padding-top: 16px; color: var(--muted); }
     <span><span class="swatch" style="background:#d97706"></span>Validation</span>
     <span><span class="swatch" style="background:#059669"></span>Test</span>
     <span><span class="swatch" style="background:#64748b"></span>Other or unknown</span>
+    <span><span class="swatch" style="background:#475569"></span>Mixed split group</span>
 </div>
 
 <div class="controls">
@@ -634,17 +646,110 @@ footer { padding-top: 16px; color: var(--muted); }
 
     <button type="button" id="zoom-in">Zoom +</button>
     <button type="button" id="zoom-out">Zoom -</button>
-    <button type="button" id="reset-map">Reset</button>
+
+        <button type="button" id="region-map">Region overview</button>
+
+        <button type="button" id="reset-map">Reset</button>
 </div>
 
 <div class="map-frame">
-<svg id="footprint-map"
+<svg id="footprint-map" class="with-basemap"
      viewBox="0 0 800 400"
      role="img"
      aria-label="Projected dataset footprints">
 
+<g id="basemap-layer"
+   data-region="-36977.04918032787 -24718.032786885247 74754.09836065574 49836.065573770495"
+   pointer-events="none" aria-hidden="true">
+
+
+    <path d="M -8624.277057 -43052.865788 L -13269.671742 -42192.893584 L -17124.924746 -41916.348466 L -20982.887914 -41654.505215 L -23177.951333 -38580.817644 L -25385.811882 -35511.512375 L -30268.189370 -36136.957869 L -30992.343017 -34903.479475 L -33615.223207 -36303.400956 L -36231.292625 -37710.434851 L -37648.458141 -35159.474100 L -40912.751126 -34134.536342 L -41195.470833 -36752.268442 L -43981.607265 -38137.743222 L -46824.724265 -40475.969985 L -45191.594973 -43451.895932 L -43566.938739 -46429.857982 L -40937.010195 -47944.683689 L -41503.009581 -49636.065574 L -10265.427898 -49636.065574 L -7033.740480 -46384.100860 L -8624.277057 -43052.865788 Z"
+          fill="#e5eadf"
+          stroke="none"
+          fill-rule="evenodd"/>
+
+    <path d="M -25385.811882 -35511.512375 L -23177.951333 -38580.817644 L -20982.887914 -41654.505215 L -17124.924746 -41916.348466 L -13269.671742 -42192.893584 L -8624.277057 -43052.865788 L -7033.740480 -46384.100860 L -3933.998131 -40929.902553 L -800.307454 -35485.899216 L 2366.902564 -30051.992983 L 3747.042204 -25576.275310 L 5138.743430 -21102.556489 L 5193.417439 -15795.452173 L 5248.146255 -10488.687256 L 5302.924812 -5182.260176 L 3187.635144 -1376.658823 L 1057.827039 2424.668686 L -4089.311860 3744.851518 L -9248.555349 5041.730345 L -13833.312430 7860.677491 L -18440.885532 10661.714888 L -23606.820001 11159.689328 L -28778.540480 11634.820128 L -29323.410192 7856.025390 L -29863.437918 4076.623681 L -28676.890203 -1079.081351 L -27498.850750 -6235.781570 L -29032.714583 -11074.649099 L -30551.026534 -15916.590440 L -32053.605248 -20761.616205 L -27890.105455 -21809.486959 L -23735.944219 -22873.255308 L -26174.391228 -26876.705018 L -28593.253699 -30886.768529 L -30992.343017 -34903.479475 L -30268.189370 -36136.957869 L -25385.811882 -35511.512375 Z"
+          fill="#e5eadf"
+          stroke="none"
+          fill-rule="evenodd"/>
+
+    <path d="M -72571.704372 -29253.014086 L -71922.421842 -25564.359640 L -74354.098361 -25145.061878 L -74354.098361 -33084.314513 L -73213.204688 -32942.711828 L -72571.704372 -29253.014086 Z"
+          fill="#e5eadf"
+          stroke="none"
+          fill-rule="evenodd"/>
+
+    <path d="M 74670.253161 19782.057296 L 70621.333414 17359.787580 L 70071.868866 12200.167450 L 69521.571248 7040.687428 L 64587.917859 8094.082812 L 59648.877387 9125.361529 L 54704.384334 10134.615204 L 49754.370523 11121.932245 L 45315.383362 13477.802689 L 40859.926647 15815.222442 L 36388.058077 18134.315546 L 31893.557784 18352.416467 L 27398.946434 18553.358750 L 22904.145994 18737.163578 L 26875.323616 22044.437214 L 30868.571444 25339.436287 L 34883.753461 28622.310045 L 33131.671565 34451.843949 L 31359.986194 40277.423855 L 29569.001904 46099.081675 L 28344.159606 50036.065574 L 14904.963501 50036.065574 L 15726.946516 46306.408298 L 16997.993268 40477.693413 L 13264.768918 38513.872607 L 9543.549487 36539.199666 L 7141.775903 31819.391892 L 4758.051352 27094.912792 L 10223.773041 24933.087138 L 15670.332795 22746.091636 L 18634.011795 18360.310990 L 21575.071099 13966.175987 L 25370.900444 11507.535140 L 29151.036979 9035.723065 L 32915.406437 6550.651689 L 35606.288969 3316.879179 L 38281.356884 75.685684 L 40940.479955 -3172.975207 L 45412.502481 -4172.063224 L 49878.493687 -5189.703210 L 54338.493754 -6225.959185 L 58792.540734 -7280.897204 L 63240.670523 -8354.585336 L 67320.410631 -7649.130324 L 71407.830928 -6958.097440 L 75154.098361 -6339.121843 L 75154.098361 20068.886757 L 74670.253161 19782.057296 Z M 48458.446546 16350.299593 L 51768.057155 17010.906479 L 54003.905121 13997.708712 L 56227.464320 10979.038549 L 60517.394516 12259.583493 L 64818.914152 13525.375519 L 66559.051629 18188.792721 L 63529.929093 22554.132356 L 60476.632909 26908.952002 L 57983.124244 24806.647815 L 55498.292074 22700.136009 L 52598.967570 24441.128993 L 49691.855205 26174.271838 L 48311.091967 30281.029207 L 46918.896477 34385.177318 L 43041.271821 32555.172339 L 39176.175243 30713.937918 L 39058.480512 24155.612243 L 42117.604174 19923.038268 L 45153.707390 15680.754721 L 48458.446546 16350.299593 Z"
+          fill="#e5eadf"
+          stroke="none"
+          fill-rule="evenodd"/>
+
+
+
+
+    <path d="M -10265.427898 -49636.065574 L -7033.740480 -46384.100860 L -8624.277057 -43052.865788 L -13269.671742 -42192.893584 L -17124.924746 -41916.348466 L -20982.887914 -41654.505215 L -23177.951333 -38580.817644 L -25385.811882 -35511.512375 L -30268.189370 -36136.957869 L -30992.343017 -34903.479475 L -33615.223207 -36303.400956 L -36231.292625 -37710.434851 L -37648.458141 -35159.474100 L -40912.751126 -34134.536342 L -41195.470833 -36752.268442 L -43981.607265 -38137.743222 L -46824.724265 -40475.969985 L -45191.594973 -43451.895932 L -43566.938739 -46429.857982 L -40937.010195 -47944.683689 L -41503.009581 -49636.065574"
+          fill="none"
+          stroke="#a2b1a5"
+          stroke-width="0.9"
+          vector-effect="non-scaling-stroke"/>
+
+
+
+    <path d="M -30992.343017 -34903.479475 L -30268.189370 -36136.957869 L -25385.811882 -35511.512375 L -23177.951333 -38580.817644 L -20982.887914 -41654.505215 L -17124.924746 -41916.348466 L -13269.671742 -42192.893584 L -8624.277057 -43052.865788 L -7033.740480 -46384.100860 L -3933.998131 -40929.902553 L -800.307454 -35485.899216 L 2366.902564 -30051.992983 L 3747.042204 -25576.275310 L 5138.743430 -21102.556489 L 5193.417439 -15795.452173 L 5248.146255 -10488.687256 L 5302.924812 -5182.260176 L 3187.635144 -1376.658823 L 1057.827039 2424.668686 L -4089.311860 3744.851518 L -9248.555349 5041.730345 L -13833.312430 7860.677491 L -18440.885532 10661.714888 L -23606.820001 11159.689328 L -28778.540480 11634.820128 L -29323.410192 7856.025390 L -29863.437918 4076.623681 L -28676.890203 -1079.081351 L -27498.850750 -6235.781570 L -29032.714583 -11074.649099 L -30551.026534 -15916.590440 L -32053.605248 -20761.616205 L -27890.105455 -21809.486959 L -23735.944219 -22873.255308 L -26174.391228 -26876.705018 L -28593.253699 -30886.768529 L -30992.343017 -34903.479475"
+          fill="none"
+          stroke="#a2b1a5"
+          stroke-width="0.9"
+          vector-effect="non-scaling-stroke"/>
+
+
+
+    <path d="M -74354.098361 -33084.314513 L -73213.204688 -32942.711828 L -72571.704372 -29253.014086 L -71922.421842 -25564.359640 L -74354.098361 -25145.061878"
+          fill="none"
+          stroke="#a2b1a5"
+          stroke-width="0.9"
+          vector-effect="non-scaling-stroke"/>
+
+
+
+    <path d="M 75154.098361 20068.886757 L 74670.253161 19782.057296 L 70621.333414 17359.787580 L 70071.868866 12200.167450 L 69521.571248 7040.687428 L 64587.917859 8094.082812 L 59648.877387 9125.361529 L 54704.384334 10134.615204 L 49754.370523 11121.932245 L 45315.383362 13477.802689 L 40859.926647 15815.222442 L 36388.058077 18134.315546 L 31893.557784 18352.416467 L 27398.946434 18553.358750 L 22904.145994 18737.163578 L 26875.323616 22044.437214 L 30868.571444 25339.436287 L 34883.753461 28622.310045 L 33131.671565 34451.843949 L 31359.986194 40277.423855 L 29569.001904 46099.081675 L 28344.159606 50036.065574 M 14904.963501 50036.065574 L 15726.946516 46306.408298 L 16997.993268 40477.693413 L 13264.768918 38513.872607 L 9543.549487 36539.199666 L 7141.775903 31819.391892 L 4758.051352 27094.912792 L 10223.773041 24933.087138 L 15670.332795 22746.091636 L 18634.011795 18360.310990 L 21575.071099 13966.175987 L 25370.900444 11507.535140 L 29151.036979 9035.723065 L 32915.406437 6550.651689 L 35606.288969 3316.879179 L 38281.356884 75.685684 L 40940.479955 -3172.975207 L 45412.502481 -4172.063224 L 49878.493687 -5189.703210 L 54338.493754 -6225.959185 L 58792.540734 -7280.897204 L 63240.670523 -8354.585336 L 67320.410631 -7649.130324 L 71407.830928 -6958.097440 L 75154.098361 -6339.121843 M 39058.480512 24155.612243 L 42117.604174 19923.038268 L 45153.707390 15680.754721 L 48458.446546 16350.299593 L 51768.057155 17010.906479 L 54003.905121 13997.708712 L 56227.464320 10979.038549 L 60517.394516 12259.583493 L 64818.914152 13525.375519 L 66559.051629 18188.792721 L 63529.929093 22554.132356 L 60476.632909 26908.952002 L 57983.124244 24806.647815 L 55498.292074 22700.136009 L 52598.967570 24441.128993 L 49691.855205 26174.271838 L 48311.091967 30281.029207 L 46918.896477 34385.177318 L 43041.271821 32555.172339 L 39176.175243 30713.937918 L 39058.480512 24155.612243"
+          fill="none"
+          stroke="#a2b1a5"
+          stroke-width="0.9"
+          vector-effect="non-scaling-stroke"/>
+
+
+
+
+
+
+
+    <text data-country-label="68695269358.42818"
+          x="-11451.406711870362"
+          y="-8362.23441269936"
+          class="country-label"
+          text-anchor="middle"
+          dominant-baseline="central"
+          visibility="hidden">South Korea</text>
+
+
+
+
+
+    <text data-country-label="15721972781.3782"
+          x="30625.017475851364"
+          y="12736.855563550052"
+          class="country-label"
+          text-anchor="middle"
+          dominant-baseline="central"
+          visibility="hidden">Japan</text>
+
+
+
+</g>
+
+
+
     <path data-footprint="0"
-          d="M 32.459016 380.000000 L 32.459016 367.540984 L 20.000000 367.540984 L 20.000000 380.000000 L 32.459016 380.000000 Z"
+          d="M 32.459016 206.229508 L 32.459016 193.770492 L 20.000000 193.770492 L 20.000000 206.229508 L 32.459016 206.229508 Z"
           fill="#2563eb"
           fill-opacity="0.26"
           stroke="#2563eb"
@@ -655,7 +760,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="1"
-          d="M 32.459016 380.000000 L 32.459016 367.540984 L 20.000000 367.540984 L 20.000000 380.000000 L 32.459016 380.000000 Z"
+          d="M 32.459016 206.229508 L 32.459016 193.770492 L 20.000000 193.770492 L 20.000000 206.229508 L 32.459016 206.229508 Z"
           fill="#059669"
           fill-opacity="0.26"
           stroke="#059669"
@@ -666,7 +771,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="2"
-          d="M 32.459016 380.000000 L 32.459016 367.540984 L 20.000000 367.540984 L 20.000000 380.000000 L 32.459016 380.000000 Z"
+          d="M 32.459016 206.229508 L 32.459016 193.770492 L 20.000000 193.770492 L 20.000000 206.229508 L 32.459016 206.229508 Z"
           fill="#d97706"
           fill-opacity="0.26"
           stroke="#d97706"
@@ -677,7 +782,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="3"
-          d="M 38.688525 380.000000 L 38.688525 367.540984 L 26.229508 367.540984 L 26.229508 380.000000 L 38.688525 380.000000 Z"
+          d="M 38.688525 206.229508 L 38.688525 193.770492 L 26.229508 193.770492 L 26.229508 206.229508 L 38.688525 206.229508 Z"
           fill="#059669"
           fill-opacity="0.26"
           stroke="#059669"
@@ -688,7 +793,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="4"
-          d="M 53.639344 380.000000 L 53.639344 367.540984 L 41.180328 367.540984 L 41.180328 380.000000 L 53.639344 380.000000 Z"
+          d="M 53.639344 206.229508 L 53.639344 193.770492 L 41.180328 193.770492 L 41.180328 206.229508 L 53.639344 206.229508 Z"
           fill="#2563eb"
           fill-opacity="0.26"
           stroke="#2563eb"
@@ -699,7 +804,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="5"
-          d="M 281.639344 380.000000 L 281.639344 367.540984 L 269.180328 367.540984 L 269.180328 380.000000 L 281.639344 380.000000 Z"
+          d="M 281.639344 206.229508 L 281.639344 193.770492 L 269.180328 193.770492 L 269.180328 206.229508 L 281.639344 206.229508 Z"
           fill="#2563eb"
           fill-opacity="0.26"
           stroke="#2563eb"
@@ -710,7 +815,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="6"
-          d="M 530.819672 380.000000 L 530.819672 367.540984 L 518.360656 367.540984 L 518.360656 380.000000 L 530.819672 380.000000 Z"
+          d="M 530.819672 206.229508 L 530.819672 193.770492 L 518.360656 193.770492 L 518.360656 206.229508 L 530.819672 206.229508 Z"
           fill="#d97706"
           fill-opacity="0.26"
           stroke="#d97706"
@@ -721,7 +826,7 @@ footer { padding-top: 16px; color: var(--muted); }
     </path>
 
     <path data-footprint="7"
-          d="M 780.000000 380.000000 L 780.000000 367.540984 L 767.540984 367.540984 L 767.540984 380.000000 L 780.000000 380.000000 Z"
+          d="M 780.000000 206.229508 L 780.000000 193.770492 L 767.540984 193.770492 L 767.540984 206.229508 L 780.000000 206.229508 Z"
           fill="#059669"
           fill-opacity="0.26"
           stroke="#059669"
@@ -740,8 +845,16 @@ footer { padding-top: 16px; color: var(--muted); }
 
 <p class="muted">
     Showing 8 of 8
-    projected footprints. This is a planar overview, not a basemap.
-    Outline thickness is for visibility and is not to scale.
+    projected footprints.
+        Country context: Natural Earth, 1:110m (public domain).
+        Generalized de facto boundaries are illustrative,
+        not audit evidence.
+        Use Region overview for geographic context
+        around small study areas.
+        The basemap covers the dataset region
+        and may end when panning outward.
+
+    Outline thickness is for visibility and is not to scale. Dots indicate footprints too small to see at the current zoom. Numbered dots group nearby displayed footprints on screen. Gray groups contain mixed split colors. Markers are not geographic areas and are not to scale. Large datasets use a spatially distributed preview. The audit still checks the complete dataset.
 </p>
 
 
@@ -2063,7 +2176,7 @@ footer { padding-top: 16px; color: var(--muted); }
 
 <tr>
     <td>Proximity threshold</td>
-    <td>100.0 m</td>
+    <td>100 m</td>
 </tr>
 
 
@@ -2097,7 +2210,7 @@ footer { padding-top: 16px; color: var(--muted); }
     "test",
     "train"
   ],
-  "threshold_m": 100.0,
+  "threshold_m": 100,
   "unknown_split_pair_count": 0,
   "within_split_pair_count": 0
 }</pre>
@@ -2309,7 +2422,7 @@ footer { padding-top: 16px; color: var(--muted); }
 
 <tr>
     <td>Proximity threshold</td>
-    <td>100.0 m</td>
+    <td>100 m</td>
 </tr>
 
 
@@ -2343,7 +2456,7 @@ footer { padding-top: 16px; color: var(--muted); }
     "val",
     "train"
   ],
-  "threshold_m": 100.0,
+  "threshold_m": 100,
   "unknown_split_pair_count": 0,
   "within_split_pair_count": 0
 }</pre>
@@ -2425,7 +2538,7 @@ footer { padding-top: 16px; color: var(--muted); }
 
 <tr>
     <td>Proximity threshold</td>
-    <td>100.0 m</td>
+    <td>100 m</td>
 </tr>
 
 
@@ -2459,7 +2572,7 @@ footer { padding-top: 16px; color: var(--muted); }
     "test",
     "train"
   ],
-  "threshold_m": 100.0,
+  "threshold_m": 100,
   "unknown_split_pair_count": 0,
   "within_split_pair_count": 0
 }</pre>
@@ -2540,9 +2653,7 @@ footer { padding-top: 16px; color: var(--muted); }
 
     const map = document.getElementById("footprint-map");
 
-    if (!map) {
-        return;
-    }
+    if (!map) return;
 
     const focus = document.getElementById("map-focus");
     const status = document.getElementById("map-status");
@@ -2551,35 +2662,335 @@ footer { padding-top: 16px; color: var(--muted); }
         map.querySelectorAll("path[data-footprint]")
     );
 
-    const original = [0, 0, 800, 400];
+    if (!footprints.length) return;
+
+    const items = footprints.map(path => ({
+        path,
+        bounds: path.getBBox(),
+        color: path.getAttribute("fill") || "#64748b"
+    }));
+
+    const left = Math.min(
+        ...items.map(item => item.bounds.x)
+    );
+
+    const top = Math.min(
+        ...items.map(item => item.bounds.y)
+    );
+
+    const right = Math.max(...items.map(
+        item => item.bounds.x + item.bounds.width
+    ));
+
+    const bottom = Math.max(...items.map(
+        item => item.bounds.y + item.bounds.height
+    ));
+
+    const extent = {
+        x: left,
+        y: top,
+        width: right - left,
+        height: bottom - top
+    };
+
+    const ns = "http://www.w3.org/2000/svg";
+
+    const markers = document.createElementNS(ns, "g");
+
+    markers.setAttribute("aria-hidden", "true");
+    markers.setAttribute("pointer-events", "none");
+    markers.setAttribute("id", "overview-markers");
+
+    map.appendChild(markers);
+
+    let original = [0, 0, 800, 400];
     let box = original.slice();
+    let viewport = {width: 0, height: 0};
+
+    let mode = "overview";
     let drag = null;
+    let redraw = null;
+
+    function fit(bounds, padding) {
+        const {width, height} = viewport;
+
+        const scale = Math.max(
+            bounds.width / Math.max(1, width - 2 * padding),
+            bounds.height / Math.max(1, height - 2 * padding),
+            1e-9
+        );
+
+        const w = scale * width;
+        const h = scale * height;
+
+        return [
+            bounds.x + (bounds.width - w) / 2,
+            bounds.y + (bounds.height - h) / 2,
+            w,
+            h
+        ];
+    }
+
+    function svgElement(name, attrs) {
+        const element = document.createElementNS(ns, name);
+
+        Object.entries(attrs).forEach(([key, value]) => {
+            element.setAttribute(key, value);
+        });
+
+        return element;
+    }
+
+
+    const layer = document.getElementById("basemap-layer");
+
+    const coordinates = layer
+        ? layer.dataset.region.split(/\s+/).map(Number)
+        : [];
+
+    const region = coordinates.length === 4 &&
+        coordinates.every(Number.isFinite)
+        ? {
+            x: coordinates[0],
+            y: coordinates[1],
+            width: coordinates[2],
+            height: coordinates[3]
+        }
+        : null;
+
+    const countryLabels = Array.from(
+        map.querySelectorAll("text[data-country-label]")
+    ).sort((a, b) =>
+        Number(b.dataset.countryLabel) -
+        Number(a.dataset.countryLabel)
+    );
+
+    function drawLabels(scale) {
+        const used = [];
+
+        for (const label of countryLabels) {
+            const x =
+                (Number(label.getAttribute("x")) - box[0])
+                / scale;
+
+            const y =
+                (Number(label.getAttribute("y")) - box[1])
+                / scale;
+
+            const halfWidth =
+                label.textContent.length * 3.3 + 5;
+
+            const rect = [
+                x - halfWidth, y - 9,
+                x + halfWidth, y + 9
+            ];
+
+            const outside =
+                rect[0] < 0 || rect[1] < 0 ||
+                rect[2] > viewport.width ||
+                rect[3] > viewport.height;
+
+            const overlap = used.some(other =>
+                rect[0] < other[2] &&
+                rect[2] > other[0] &&
+                rect[1] < other[3] &&
+                rect[3] > other[1]
+            );
+
+            if (outside || overlap) {
+                label.setAttribute(
+                    "visibility", "hidden"
+                );
+                continue;
+            }
+
+            label.setAttribute(
+                "font-size", 11 * scale
+            );
+
+            label.setAttribute(
+                "stroke-width", 2.4 * scale
+            );
+
+            label.setAttribute(
+                "visibility", "visible"
+            );
+
+            used.push(rect);
+        }
+    }
+
+    function drawMarkers() {
+        markers.replaceChildren();
+
+        if (!viewport.width) return;
+
+        const scale = box[2] / viewport.width;
+        drawLabels(scale);
+        const groups = new Map();
+
+        for (const item of items) {
+            const b = item.bounds;
+
+            if (Math.max(b.width, b.height) / scale >= 8) {
+                continue;
+            }
+
+            const x = b.x + b.width / 2;
+            const y = b.y + b.height / 2;
+
+            const px = (x - box[0]) / scale;
+            const py = (y - box[1]) / scale;
+
+            if (
+                px < 0 || py < 0 ||
+                px > viewport.width ||
+                py > viewport.height
+            ) {
+                continue;
+            }
+
+            const key =
+                Math.floor(px / 28) + ":" +
+                Math.floor(py / 28);
+
+            if (!groups.has(key)) {
+                groups.set(key, {
+                    x: 0,
+                    y: 0,
+                    count: 0,
+                    colors: new Set()
+                });
+            }
+
+            const group = groups.get(key);
+
+            group.x += x;
+            group.y += y;
+            group.count++;
+            group.colors.add(item.color);
+        }
+
+        for (const group of groups.values()) {
+            const x = group.x / group.count;
+            const y = group.y / group.count;
+
+            const color = group.colors.size === 1
+                ? group.colors.values().next().value
+                : "#475569";
+
+            const r = (group.count === 1 ? 4.5 : 12) * scale;
+
+            markers.appendChild(svgElement("circle", {
+                cx: x,
+                cy: y,
+                r,
+                fill: color,
+                stroke: "#ffffff",
+                "stroke-width": 1.5,
+                "vector-effect": "non-scaling-stroke"
+            }));
+
+            if (group.count > 1) {
+                const label = svgElement("text", {
+                    x,
+                    y,
+                    fill: "#ffffff",
+                    "font-size": 10 * scale,
+                    "font-weight": 600,
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central"
+                });
+
+                label.textContent = group.count;
+                markers.appendChild(label);
+            }
+        }
+    }
 
     function setBox(next) {
         box = next;
         map.setAttribute("viewBox", box.join(" "));
+
+        if (redraw === null) {
+            redraw = requestAnimationFrame(() => {
+                redraw = null;
+                drawMarkers();
+            });
+        }
+    }
+
+    function resizeMap(force = false) {
+        const width = map.clientWidth;
+
+        if (!width || (force !== true && width === viewport.width)) return;
+
+        const target = mode === "region" && region ? region : extent;
+        const ratio = target.height / Math.max(target.width, 1e-9);
+
+        map.style.height = Math.round(Math.max(
+            200,
+            Math.min(520, width * (ratio + 0.10))
+        )) + "px";
+
+        const oldWidth = viewport.width;
+
+        viewport = {
+            width,
+            height: map.clientHeight
+        };
+
+        original = fit(extent, 32);
+        drag = null;
+
+        if (mode === "overview" || !oldWidth) {
+            setBox(original.slice());
+
+        } else if (mode === "region" && region) {
+            setBox(fit(region, 32));
+        } else if (mode === "focus" && focus.value !== "") {
+            setBox(fit(
+                items[Number(focus.value)].bounds, 50
+            ));
+
+        } else {
+            const scale = box[2] / oldWidth;
+            const w = scale * viewport.width;
+            const h = scale * viewport.height;
+
+            setBox([
+                box[0] + (box[2] - w) / 2,
+                box[1] + (box[3] - h) / 2,
+                w,
+                h
+            ]);
+        }
     }
 
     function resetMap() {
         focus.value = "";
 
-        footprints.forEach(function (path) {
+        footprints.forEach(path => {
             path.classList.remove("selected");
         });
 
-        setBox(original.slice());
+        mode = "overview";
+        resizeMap(true);
 
         status.textContent =
-            "Select a sample to inspect its footprint.";
+            "All displayed footprints. Choose a sample to inspect it.";
     }
 
     function zoom(factor) {
         const width = Math.min(
-            3200,
-            Math.max(0.00001, box[2] * factor)
+            Math.max(original[2] * 4, region ? fit(region, 32)[2] * 2 : 0),
+            Math.max(1e-7, box[2] * factor)
         );
 
-        const height = width / 2;
+        const height =
+            width * viewport.height / viewport.width;
+
+        mode = "custom";
 
         setBox([
             box[0] + (box[2] - width) / 2,
@@ -2589,8 +3000,8 @@ footer { padding-top: 16px; color: var(--muted); }
         ]);
     }
 
-    focus.addEventListener("change", function () {
-        footprints.forEach(function (path) {
+    focus.addEventListener("change", () => {
+        footprints.forEach(path => {
             path.classList.remove("selected");
         });
 
@@ -2599,50 +3010,51 @@ footer { padding-top: 16px; color: var(--muted); }
             return;
         }
 
-        const path = footprints[Number(focus.value)];
-        const bounds = path.getBBox();
+        const item = items[Number(focus.value)];
 
-        const width = Math.max(
-            bounds.width * 1.6,
-            bounds.height * 3.2,
-            0.00002
-        );
+        item.path.classList.add("selected");
 
-        const height = width / 2;
-        const cx = bounds.x + bounds.width / 2;
-        const cy = bounds.y + bounds.height / 2;
+        map.insertBefore(item.path, markers);
 
-        path.classList.add("selected");
+        mode = "focus";
+        resizeMap(true);
 
-        setBox([
-            cx - width / 2,
-            cy - height / 2,
-            width,
-            height
-        ]);
-
-        status.textContent =
-            "Focused on " +
-            focus.options[focus.selectedIndex].textContent.trim();
+        status.textContent = "Focused on " +
+            focus.options[focus.selectedIndex]
+                .textContent.trim();
     });
 
     document.getElementById("zoom-in")
-        .addEventListener("click", function () {
-            zoom(0.5);
-        });
+        .addEventListener("click", () => zoom(0.5));
 
     document.getElementById("zoom-out")
-        .addEventListener("click", function () {
-            zoom(2);
-        });
+        .addEventListener("click", () => zoom(2));
 
     document.getElementById("reset-map")
         .addEventListener("click", resetMap);
 
-    map.addEventListener("pointerdown", function (event) {
-        if (event.button !== 0) {
-            return;
-        }
+
+    const regionButton =
+        document.getElementById("region-map");
+
+    if (regionButton && region) {
+        regionButton.addEventListener("click", () => {
+            focus.value = "";
+
+            footprints.forEach(path => {
+                path.classList.remove("selected");
+            });
+
+            mode = "region";
+            resizeMap(true);
+
+            status.textContent =
+                "Regional overview. Select a sample or Reset to inspect footprints.";
+        });
+    }
+
+    map.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
 
         drag = {
             x: event.clientX,
@@ -2653,17 +3065,12 @@ footer { padding-top: 16px; color: var(--muted); }
         map.setPointerCapture(event.pointerId);
     });
 
-    map.addEventListener("pointermove", function (event) {
-        if (!drag) {
-            return;
-        }
+    map.addEventListener("pointermove", event => {
+        if (!drag) return;
 
-        const rect = map.getBoundingClientRect();
+        const scale = drag.box[2] / viewport.width;
 
-        const scale = Math.max(
-            drag.box[2] / rect.width,
-            drag.box[3] / rect.height
-        );
+        mode = "custom";
 
         setBox([
             drag.box[0] - (event.clientX - drag.x) * scale,
@@ -2680,6 +3087,15 @@ footer { padding-top: 16px; color: var(--muted); }
     map.addEventListener("pointerup", stopDrag);
     map.addEventListener("pointercancel", stopDrag);
     map.addEventListener("lostpointercapture", stopDrag);
+
+    window.addEventListener("resize", resizeMap);
+
+    if (typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(resizeMap);
+        observer.observe(map.parentElement);
+    }
+
+    resizeMap();
 
 }());
 </script>

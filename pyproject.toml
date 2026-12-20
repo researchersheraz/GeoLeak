@@ -32,7 +32,7 @@ geoleak = "geoleak.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-geoleak = ["templates/*.html"]
+geoleak = ["templates/*.html", "assets/*.geojson", "assets/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

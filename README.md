@@ -220,3 +220,19 @@ selected channels, not similarity across all spectral bands.
 
 See [EuroSAT100 validation](docs/validation.md) for a
 reproducible example.
+
+## Offline geographic visualization
+
+GeoLeak reports include an interactive geographic footprint
+preview with bundled Natural Earth country boundaries.
+
+The preview supports zooming, panning, individual sample
+selection and a regional overview. Large datasets use a
+deterministic, spatially distributed preview of up to 400
+footprints, while the full dataset remains subject to audit.
+
+Country context is embedded in the HTML report. No map
+server, API key or internet connection is required.
+
+Natural Earth cartographic data is in the public domain.
+See `src/geoleak/assets/NATURAL_EARTH.txt` for provenance.

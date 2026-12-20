@@ -8,7 +8,7 @@ Python 3.12, an Intel Core i7-12700H processor and 32 GB RAM.
 The laptop also has an NVIDIA RTX 3060 GPU, but the GeoLeak
 auditing workflow did not require GPU computation.
 
-The final development test suite passed 157 tests in 4.65 seconds.
+The final development test suite passed 167 tests in 4.90 seconds.
 These are local results. Cross-platform verification is
 handled separately by the release test workflow.
 
@@ -225,3 +225,25 @@ original imagery and create separate controlled fixtures.
 
 These results demonstrate functional correctness on the
 tested cases, not universal detection accuracy.
+
+## Geographic visualization validation
+
+| Dataset | Projected footprints | Displayed footprints |
+|---|---:|---:|
+| Synthetic demonstration | 8 | 8 |
+| Large synthetic dataset | 1000 | 400 |
+| EuroSAT100 | 100 | 100 |
+
+The EuroSAT100 audit retained 100 readable images,
+100 file hashes and 97 perceptual fingerprints.
+
+The updated reports were inspected for adaptive geometry,
+spatial sampling, country context and marker visibility.
+
+The generated EuroSAT100 HTML report contains embedded
+country geometry and no external script or stylesheet
+dependencies.
+
+Six additional tests cover country data availability,
+preview coordinates, regional mapping, European coverage
+and fallback behavior when map context is unavailable.

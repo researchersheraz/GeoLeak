@@ -6,6 +6,10 @@ Initial release.
 
 ### Added
 
+- Offline geographic basemap with country labels.
+- Responsive footprint visualization and regional overview.
+- Deterministic spatial sampling for large previews.
+
 - CSV and GeoJSON dataset metadata support.
 - Image integrity and metadata validation.
 - SHA-256 exact duplicate detection.
@@ -23,7 +27,7 @@ Initial release.
 
 ### Validation
 
-- 157 automated tests passed on the development laptop.
+- 167 automated tests passed on the development laptop.
 - EuroSAT100 multispectral and controlled defect tests passed.
 - EuroSAT100 spatial split correction verified.
 - Synthetic dataset and SpaceNet 7 split validation completed.
@@ -32,6 +36,9 @@ Initial release.
   cross-split proximity pairs.
 
 ### Known limitations
+
+- Country boundaries are generalized and may be clipped.
+- Displayed marker groups are not leakage findings.
 
 - Perceptual similarity and spatial proximity are potential
   risk indicators, not proven leakage.
