@@ -122,3 +122,22 @@ type of spatial dependence, guarantee leakage-free evaluation,
 or estimate the effect of leakage on model performance.
 
 It is a diagnostic and split-assistance toolkit.
+
+## Multispectral imagery
+
+Optional RGB band selection supports TIFF imagery with
+additional or unlabeled spectral channels.
+
+The selected bands are resampled to a 32 x 32 thumbnail.
+When a value range is provided, values are clipped to that
+range and linearly normalized to [0, 255].
+
+The existing grayscale conversion, DCT fingerprint and
+orientation-aware comparison remain unchanged.
+
+Invalid, masked and low-texture thumbnails may be excluded.
+The selected band indices and normalization range are
+recorded in the audit reports.
+
+These settings do not affect file hashing, geographic
+analysis or JPEG/PNG processing.

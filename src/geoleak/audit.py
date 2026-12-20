@@ -15,6 +15,7 @@ from geoleak.checks.near_duplicates import (
     NearDuplicateResult,
     check_near_duplicates,
 )
+from geoleak.checks.perceptual import validate_tiff_options
 from geoleak.checks.spatial import (
     SpatialResult,
     check_spatial,
@@ -32,6 +33,8 @@ class AuditResult:
     spatial: SpatialResult
     max_distance: int = 4
     proximity_m: float | None = 100.0
+    rgb_bands: tuple[int, int, int] | None = None
+    value_range: tuple[float, float] | None = None
 
     @property
     def findings(self) -> tuple[Finding, ...]:
@@ -50,7 +53,17 @@ def audit_dataset(
     metric_crs: str | CRS | None = None,
     max_distance: int = 4,
     proximity_m: float | None = 100.0,
+    rgb_bands: tuple[int, int, int] | None = None,
+    value_range: tuple[float, float] | None = None,
 ) -> AuditResult:
+
+    validate_tiff_options(rgb_bands, value_range)
+
+    if rgb_bands is not None:
+        rgb_bands = tuple(rgb_bands)
+
+    if value_range is not None:
+        value_range = tuple(value_range)
 
     integrity = check_integrity(dataset)
 
@@ -63,6 +76,8 @@ def audit_dataset(
         dataset,
         exact,
         max_distance=max_distance,
+        rgb_bands=rgb_bands,
+        value_range=value_range,
     )
 
     spatial = check_spatial(
@@ -79,6 +94,8 @@ def audit_dataset(
         near=near,
         spatial=spatial,
         max_distance=max_distance,
+        rgb_bands=rgb_bands,
+        value_range=value_range,
         proximity_m=proximity_m,
     )
 
@@ -91,6 +108,8 @@ def run_audit(
     metric_crs: str | CRS | None = None,
     max_distance: int = 4,
     proximity_m: float | None = 100.0,
+    rgb_bands: tuple[int, int, int] | None = None,
+    value_range: tuple[float, float] | None = None,
 ) -> AuditResult:
 
     dataset = load_dataset(
@@ -103,5 +122,7 @@ def run_audit(
         dataset,
         metric_crs=metric_crs,
         max_distance=max_distance,
+        rgb_bands=rgb_bands,
+        value_range=value_range,
         proximity_m=proximity_m,
     )

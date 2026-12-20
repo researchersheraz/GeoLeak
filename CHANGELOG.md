@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 - 2026-12-19
+## 0.1.0 (unreleased)
 
-Initial public release.
+Initial release.
 
 ### Added
 
@@ -13,7 +13,9 @@ Initial public release.
 - Geographic footprint overlap and spatial proximity analysis.
 - Deterministic spatially blocked split suggestions.
 - Offline HTML and JSON audit reports.
-- Command-line and desktop interfaces.
+- Command-line and responsive desktop interfaces.
+- Multispectral TIFF band selection and normalization.
+- Reproducible EuroSAT100 validation examples.
 - Optional pairwise image reuse verification.
 - Synthetic dataset generation.
 - Reproducible SpaceNet 7 validation example.
@@ -21,7 +23,9 @@ Initial public release.
 
 ### Validation
 
-- 129 automated tests passed on the development laptop.
+- 157 automated tests passed on the development laptop.
+- EuroSAT100 multispectral and controlled defect tests passed.
+- EuroSAT100 spatial split correction verified.
 - Synthetic dataset and SpaceNet 7 split validation completed.
 - Source image hashes and metadata remained unchanged.
 - A controlled 1,000-image test detected all 1,935 expected

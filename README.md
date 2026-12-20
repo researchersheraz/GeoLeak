@@ -202,3 +202,21 @@ See [LICENSE](LICENSE) for the software license.
 The SpaceNet dataset is separately licensed by SpaceNet Partners.
 The repository does not redistribute SpaceNet imagery, annotations
 or trained model weights.
+
+## Multispectral GeoTIFFs
+
+GeoLeak supports explicit RGB band selection and intensity
+normalization for multispectral and higher bit-depth TIFFs.
+
+For EuroSAT100, use `--rgb-bands 4 3 2 --value-range 0 3000`
+with the audit command.
+
+These settings are also available in the desktop interface.
+Band indices are one-based and intensity ranges are
+dataset-specific.
+
+Perceptual fingerprints represent visual similarity in the
+selected channels, not similarity across all spectral bands.
+
+See [EuroSAT100 validation](docs/validation.md) for a
+reproducible example.

@@ -362,6 +362,14 @@ def build_audit_report(result: AuditResult) -> dict:
         "settings": {
 
             "max_hamming_distance": result.max_distance,
+            "rgb_bands": (
+                list(result.rgb_bands)
+                if result.rgb_bands is not None else None
+            ),
+            "value_range": (
+                list(result.value_range)
+                if result.value_range is not None else None
+            ),
 
             "proximity_m": result.proximity_m,
 

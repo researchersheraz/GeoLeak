@@ -8,7 +8,7 @@ Python 3.12, an Intel Core i7-12700H processor and 32 GB RAM.
 The laptop also has an NVIDIA RTX 3060 GPU, but the GeoLeak
 auditing workflow did not require GPU computation.
 
-The development test suite passed 129 tests in 3.98 seconds.
+The final development test suite passed 157 tests in 4.65 seconds.
 These are local results. Cross-platform verification is
 handled separately by the release test workflow.
 
@@ -145,3 +145,83 @@ Its generated reports are written to a new directory under
 
 These experiments establish behavior for the tested examples.
 They do not establish universal leakage detection accuracy.
+
+## EuroSAT100 final validation
+
+EuroSAT100 is a tutorial subset of EuroSAT distributed
+through TorchGeo.
+
+- Source: https://github.com/phelber/EuroSAT
+- Downloads: https://huggingface.co/datasets/torchgeo/eurosat
+
+No dataset imagery is redistributed in this repository.
+
+### Original dataset
+
+| Check | Result |
+|---|---:|
+| Readable images | 100/100 |
+| File hashes | 100/100 |
+| Geographic footprints | 100/100 |
+| Perceptual fingerprints | 97/100 |
+| Low-texture skips | 3 |
+
+Settings: RGB bands 4, 3, 2; value range 0 to 3000;
+Hamming threshold 4; metric CRS EPSG:3035.
+Proximity was disabled.
+
+### Controlled defect detection
+
+| Check | Expected | Detected |
+|---|---:|---:|
+| Samples | 102 | 102 |
+| Readable images | 101 | 101 |
+| Corrupted images | 1 | 1 |
+| Missing metadata | 1 | 1 |
+| Cross-split exact duplicate pairs | 1 | 1 |
+| Cross-split near-duplicate pairs | 1 | 1 |
+| Cross-split footprint overlap pairs | 2 | 2 |
+
+The re-encoded image produced a Hamming distance of zero.
+The overlapping footprint pairs had an IoU of 1.0.
+
+### Local proximity validation
+
+Two non-overlapping crops were assigned to different
+splits. Using EPSG:32631 and a 100 m proximity threshold,
+GeoLeak detected one pair separated by 39.9956 m.
+
+### Suggested split verification
+
+| Cross-split finding | Before | After |
+|---|---:|---:|
+| Exact duplicates | 1 | 0 |
+| Near duplicates | 1 | 0 |
+| Footprint overlaps | 2 | 0 |
+
+The resulting allocation contained 70 training, 15
+validation and 15 test samples, with two unassigned samples.
+
+The near-duplicate pair was grouped through its overlapping
+footprints. General near-duplicate removal is not guaranteed.
+
+### Reproducibility
+
+Download EuroSAT100.zip and the three eurosat-100 split
+manifests from the TorchGeo dataset repository linked above.
+
+Place the archive in data/final_test, extract it to
+data/final_test/eurosat100, and save the manifests as
+train.txt, val.txt and test.txt in data/final_test.
+
+Run the following preparation scripts from the repository
+root using a configured Python environment:
+
+    python examples/prepare_eurosat100.py
+    python examples/prepare_eurosat100_challenge.py
+
+Use fresh output directories. The scripts preserve the
+original imagery and create separate controlled fixtures.
+
+These results demonstrate functional correctness on the
+tested cases, not universal detection accuracy.

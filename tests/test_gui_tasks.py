@@ -152,3 +152,10 @@ def test_split_task(tmp_path):
     assert (result.output / "suggested_metadata.csv").is_file()
 
     assert demo.metadata.read_bytes() == original
+
+def test_disabled_proximity(form):
+    form["proximity_m"] = ""
+
+    options = parse_options(form)
+
+    assert options.proximity_m is None

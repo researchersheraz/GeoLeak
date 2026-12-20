@@ -192,6 +192,22 @@ def build_parser():
 
 
 
+    audit.add_argument(
+        "--rgb-bands",
+        type=int,
+        nargs=3,
+        metavar=("R", "G", "B"),
+        help="One-based TIFF RGB band indices",
+    )
+
+    audit.add_argument(
+        "--value-range",
+        type=float,
+        nargs=2,
+        metavar=("MIN", "MAX"),
+        help="TIFF pixel value range for 8-bit normalization",
+    )
+
     split = commands.add_parser(
 
         "split",
@@ -309,6 +325,8 @@ def handle_audit(args):
         metric_crs=args.metric_crs,
 
         max_distance=args.max_distance,
+        rgb_bands=args.rgb_bands,
+        value_range=args.value_range,
 
         proximity_m=(
 

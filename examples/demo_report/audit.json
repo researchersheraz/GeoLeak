@@ -10,6 +10,8 @@
   },
   "settings": {
     "max_hamming_distance": 4,
+    "rgb_bands": null,
+    "value_range": null,
     "proximity_m": 100.0
   },
   "coverage": {

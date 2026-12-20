@@ -11,6 +11,7 @@ from geoleak.checks.duplicates import ExactDuplicateResult
 from geoleak.checks.perceptual import (
     hamming_distance,
     hash_image,
+    validate_tiff_options,
 )
 from geoleak.models import Dataset, Finding, Sample
 
@@ -187,7 +188,11 @@ def check_near_duplicates(
     exact: ExactDuplicateResult,
     *,
     max_distance: int = DEFAULT_MAX_DISTANCE,
+    rgb_bands: tuple[int, int, int] | None = None,
+    value_range: tuple[float, float] | None = None,
 ) -> NearDuplicateResult:
+    validate_tiff_options(rgb_bands, value_range)
+
 
     if (
         not isinstance(max_distance, int)
@@ -232,7 +237,14 @@ def check_near_duplicates(
             if not stat.S_ISREG(path.stat().st_mode):
                 raise ValueError("Image is not a regular file")
 
-            fingerprints = hash_image(path)
+            if rgb_bands is None and value_range is None:
+                fingerprints = hash_image(path)
+            else:
+                fingerprints = hash_image(
+                    path,
+                    rgb_bands=rgb_bands,
+                    value_range=value_range,
+                )
 
         except (
             OSError,

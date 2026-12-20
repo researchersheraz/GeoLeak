@@ -5,6 +5,7 @@ from pathlib import Path
 from geoleak.audit import run_audit
 from geoleak.checks.duplicates import check_exact_duplicates
 from geoleak.checks.integrity import check_integrity
+from geoleak.checks.perceptual import validate_tiff_options
 from geoleak.dataset import load_dataset
 from geoleak.demo import generate_demo_dataset
 from geoleak.reporting import write_audit_reports, write_split_reports
@@ -18,11 +19,13 @@ class TaskOptions:
     output: Path
     input_crs: str | None = None
     metric_crs: str | None = None
-    proximity_m: float = 100.0
+    proximity_m: float | None = 100.0
     max_distance: int = 4
     block_size_m: float = 1000.0
     ratios: tuple[float, float, float] = (0.7, 0.15, 0.15)
     seed: int = 42
+    rgb_bands: tuple[int, int, int] | None = None
+    value_range: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -67,15 +70,20 @@ def parse_options(values, *, splitting=False):
     if output.exists() and not output.is_dir():
         raise ValueError("The output path is not a directory.")
 
-    proximity = float(values.get("proximity_m", "100"))
+    raw_proximity = values.get("proximity_m", "100").strip()
+    proximity = float(raw_proximity) if raw_proximity else None
 
-    if not isfinite(proximity) or proximity < 0:
+    if proximity is not None and (
+        not isfinite(proximity) or proximity < 0
+    ):
         raise ValueError("Proximity must be a non-negative number.")
 
     distance = 4
     block_size = 1000.0
     ratios = (0.7, 0.15, 0.15)
     seed = 42
+    rgb_bands = None
+    value_range = None
 
     if splitting:
         block_size = float(values.get("block_size_m", "1000"))
@@ -109,6 +117,30 @@ def parse_options(values, *, splitting=False):
                 "Perceptual hash distance must be between 0 and 63."
             )
 
+        raw_bands = values.get("rgb_bands", "").strip()
+        raw_range = values.get("value_range", "").strip()
+
+        try:
+            if raw_bands:
+                rgb_bands = tuple(
+                    int(value)
+                    for value in raw_bands.replace(",", " ").split()
+                )
+
+            if raw_range:
+                value_range = tuple(
+                    float(value)
+                    for value in raw_range.replace(",", " ").split()
+                )
+
+        except ValueError as exc:
+            raise ValueError(
+                "Enter RGB bands as 4, 3, 2 and a "
+                "value range as 0, 3000, for example."
+            ) from exc
+
+        validate_tiff_options(rgb_bands, value_range)
+
     return TaskOptions(
         images=images,
         metadata=metadata,
@@ -117,6 +149,8 @@ def parse_options(values, *, splitting=False):
         metric_crs=values.get("metric_crs", "").strip() or None,
         proximity_m=proximity,
         max_distance=distance,
+        rgb_bands=rgb_bands,
+        value_range=value_range,
         block_size_m=block_size,
         ratios=ratios,
         seed=seed,
@@ -131,6 +165,8 @@ def run_audit_task(options):
         metric_crs=options.metric_crs,
         proximity_m=options.proximity_m,
         max_distance=options.max_distance,
+        rgb_bands=options.rgb_bands,
+        value_range=options.value_range,
     )
 
     write_audit_reports(result, options.output)

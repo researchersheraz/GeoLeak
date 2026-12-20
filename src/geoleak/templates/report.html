@@ -510,6 +510,26 @@ footer { padding-top: 16px; color: var(--muted); }
     <td>{{ report.settings.max_hamming_distance }}</td>
 </tr>
 <tr>
+    <td>TIFF RGB bands</td>
+    <td>
+    {% if report.settings.rgb_bands is defined and report.settings.rgb_bands is not none %}
+        {{ report.settings.rgb_bands | join(", ") }}
+    {% else %}
+        Automatic
+    {% endif %}
+    </td>
+</tr>
+<tr>
+    <td>TIFF value range</td>
+    <td>
+    {% if report.settings.value_range is defined and report.settings.value_range is not none %}
+        {{ report.settings.value_range | join(" to ") }}
+    {% else %}
+        Automatic (8-bit only)
+    {% endif %}
+    </td>
+</tr>
+<tr>
     <td>Proximity</td>
     <td>
     {% if report.settings.proximity_m is not none %}
