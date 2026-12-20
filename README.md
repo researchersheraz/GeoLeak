@@ -8,6 +8,10 @@ spatial dependence between dataset splits.
 The toolkit also generates suggested spatially blocked splits and
 non-destructive audit reports.
 
+## How GeoLeak works
+
+![GeoLeak dataset auditing workflow](docs/assets/graphical_abstract.png)
+
 ## Features
 
 - Image integrity and metadata validation
