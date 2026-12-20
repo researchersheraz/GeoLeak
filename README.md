@@ -1,6 +1,5 @@
 # GeoLeak
 
-
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25445247.svg)](https://doi.org/10.5281/zenodo.25445247)
 [![PyPI](https://img.shields.io/pypi/v/geoleak)](https://pypi.org/project/geoleak/)
 [![Tests](https://github.com/researchersheraz/GeoLeak/actions/workflows/tests.yml/badge.svg)](https://github.com/researchersheraz/GeoLeak/actions/workflows/tests.yml)
@@ -36,22 +35,42 @@ GeoLeak does not require a GPU, a trained model or an external API.
 
 Python 3.12 or newer is required.
 
-From a local checkout of this repository:
+### Install from PyPI (recommended)
 
 ```bash
+python -m pip install geoleak
+```
+
+### Launch the desktop interface
+
+```bash
+geoleak-gui
+```
+
+### Command-line interface
+
+```bash
+geoleak --help
+```
+
+### Optional image reuse verification
+
+```bash
+python -m pip install "geoleak[reuse]"
+```
+
+### Install from source
+
+```bash
+git clone https://github.com/researchersheraz/GeoLeak.git
+cd GeoLeak
 python -m pip install .
 ```
 
-For development:
+### Development installation
 
 ```bash
 python -m pip install -e ".[dev]"
-```
-
-The optional image reuse verifier requires OpenCV:
-
-```bash
-python -m pip install ".[reuse]"
 ```
 
 ## Quick start
