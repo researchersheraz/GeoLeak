@@ -1,5 +1,11 @@
 # GeoLeak
 
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25445247.svg)](https://doi.org/10.5281/zenodo.25445247)
+[![PyPI](https://img.shields.io/pypi/v/geoleak)](https://pypi.org/project/geoleak/)
+[![Tests](https://github.com/researchersheraz/GeoLeak/actions/workflows/tests.yml/badge.svg)](https://github.com/researchersheraz/GeoLeak/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 GeoLeak is an open-source Python toolkit for auditing geospatial
 machine learning datasets. It detects dataset integrity problems,
 duplicate imagery, overlapping geographic footprints and potential
@@ -240,3 +246,23 @@ server, API key or internet connection is required.
 
 Natural Earth cartographic data is in the public domain.
 See `src/geoleak/assets/NATURAL_EARTH.txt` for provenance.
+
+## Citation
+
+If you use GeoLeak in your research, please cite:
+
+Ahmad, S. (2026). GeoLeak: A Dataset Integrity and Data Leakage Auditing Toolkit for Geospatial Machine Learning (Version 0.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25445247
+
+### BibTeX
+
+```bibtex
+@software{ahmad2026geoleak,
+  author    = {Ahmad, Sheraz},
+  title     = {GeoLeak: A Dataset Integrity and Data Leakage Auditing Toolkit for Geospatial Machine Learning},
+  year      = {2026},
+  version   = {0.1.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25445247},
+  url       = {https://doi.org/10.5281/zenodo.25445247}
+}
+```

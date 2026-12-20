@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use GeoLeak in your research, please cite this software."
+title: "GeoLeak: A Dataset Integrity and Data Leakage Auditing Toolkit for Geospatial Machine Learning"
+type: software
+authors:
+  - family-names: Ahmad
+    given-names: Sheraz
+    orcid: "https://orcid.org/0000-0003-2253-3943"
+version: "0.1.0"
+date-released: 2026-12-20
+doi: "10.5281/zenodo.25445247"
+license: MIT
+repository-code: "https://github.com/researchersheraz/GeoLeak"
